@@ -29,7 +29,7 @@
 }
 
 .qd-dialog {
-  width: min(1000px, calc(100vw - 32px));
+  width: min(900px, calc(100vw - 32px));
   max-width: none;
   max-height: calc(100dvh - 32px);
   overflow: hidden;
@@ -107,7 +107,7 @@
 
 .qd-status {
   display: grid;
-  grid-template-columns: auto 1fr auto auto;
+  grid-template-columns: auto 1fr auto auto auto;
   gap: 18px;
   align-items: center;
   border-bottom: 1px solid rgba(255, 255, 255, 0.12);
@@ -129,7 +129,7 @@
 .qd-viewport {
   position: relative;
   width: 100%;
-  aspect-ratio: 16 / 9;
+  aspect-ratio: 4 / 3;
   overflow: hidden;
   background: #05070b;
 }
@@ -142,6 +142,7 @@
 
 .qd-game-host canvas {
   display: block;
+  image-rendering: auto;
   touch-action: none;
 }
 
@@ -258,7 +259,7 @@
     padding: 9px 12px;
   }
 
-  .qd-status span:last-child {
+  .qd-status span:nth-last-child(-n + 2) {
     display: none;
   }
 
