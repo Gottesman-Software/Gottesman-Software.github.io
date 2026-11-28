@@ -2038,11 +2038,10 @@ function BenchmarkPulse() {
 
 function BenchmarkHighlights() {
   return (
-    <section className="home-benchmark-preview" aria-labelledby="home-benchmark-title">
+    <section className="home-benchmark-preview" aria-label="Benchmark Observatory">
       <div className="home-benchmark-head">
         <div>
           <p className="eyebrow">Benchmark Observatory</p>
-          <h2 id="home-benchmark-title">The evidence is stronger than the headline.</h2>
           <p>
             Published results, exact conditions, and verification boundaries are one click away.
           </p>
@@ -2055,7 +2054,6 @@ function BenchmarkHighlights() {
       <div className="home-benchmark-literature">
         <div className="home-benchmark-literature-heading">
           <span>Literature evidence</span>
-          <strong>{benchmarkSummary.literatureAnchors} published anchors</strong>
         </div>
         <div className="home-benchmark-literature-list">
           {benchmarkLiterature.map((item) => (
