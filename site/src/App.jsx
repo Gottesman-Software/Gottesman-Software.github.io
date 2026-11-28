@@ -945,24 +945,6 @@ const workflowSteps = [
   },
 ];
 
-const evidenceStandards = [
-  {
-    label: "Run provenance",
-    copy:
-      "Circuit source, backend policy, decoder settings, seeds, and artifact locations should stay attached to each result.",
-  },
-  {
-    label: "Replayable artifacts",
-    copy:
-      "Simulator output and hardware-like streams should be replayable through the same decoder contracts for comparison.",
-  },
-  {
-    label: "Boundary clarity",
-    copy:
-      "Each layer should state what is validated, what remains simulated, and what requires collaborator or lab hardware.",
-  },
-];
-
 const quantumResearchThemes = [
   {
     theme: "Differentiable Mitigation",
@@ -2007,6 +1989,13 @@ function HomeIntro() {
 
 const benchmarkLiterature = [
   {
+    field: "Control transport",
+    source: "PennyLane Backline + HSB",
+    reference: "PennyLane, 2026",
+    figure: "1.74 µs",
+    figureLabel: "median round trip",
+  },
+  {
     field: "Hardware timing",
     source: "Arabul et al.",
     reference: "IEEE Photonics Journal, 2020",
@@ -2145,30 +2134,6 @@ function IntegratedWorkflow({ onNavigate }) {
             <p>{item.copy}</p>
             <strong>{item.output}</strong>
           </PageLink>
-        ))}
-      </div>
-    </section>
-  );
-}
-
-function EvidenceStandards() {
-  return (
-    <section className="section evidence-section">
-      <div className="evidence-head">
-        <p className="eyebrow cyan">Evidence Standards</p>
-        <h2>Make claims easier to audit and harder to overstate.</h2>
-        <p>
-          Public results should distinguish simulation, replay, prototype control, and partner-lab
-          evidence without blurring the boundaries between them.
-        </p>
-      </div>
-      <div className="evidence-grid">
-        {evidenceStandards.map((item, index) => (
-          <article className="evidence-standard" key={item.label}>
-            <span>{String(index + 1).padStart(2, "0")}</span>
-            <h3>{item.label}</h3>
-            <p>{item.copy}</p>
-          </article>
         ))}
       </div>
     </section>
@@ -3994,7 +3959,6 @@ function HomePage({ route, onNavigate }) {
       <HomeIntro />
       <ResearchThesis onNavigate={onNavigate} />
       <IntegratedWorkflow onNavigate={onNavigate} />
-      <EvidenceStandards />
     </>
   );
 }

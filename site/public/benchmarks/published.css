@@ -240,9 +240,12 @@
 }
 
 .benchmark-tab-panel {
+  position: relative;
+  z-index: 1;
   border: 1px solid #cfdce8;
   border-top: 0;
   background: #fff;
+  box-shadow: 0 24px 54px rgba(15, 35, 55, 0.14);
 }
 
 .benchmark-tab-panel[hidden] {
@@ -456,6 +459,8 @@
 
 .literature-table-wrap {
   border: 1px solid #d6e2ec;
+  background: #fff;
+  box-shadow: 0 24px 54px rgba(15, 35, 55, 0.14);
 }
 
 .literature-table th:nth-child(6),
