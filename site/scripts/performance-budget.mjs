@@ -5,9 +5,16 @@ import { join, relative } from "node:path";
 const dist = new URL("../dist/", import.meta.url).pathname;
 const limits = {
   javascriptGzip: 130 * 1024,
+  lazyGameJavascriptGzip: 400 * 1024,
   cssGzip: 40 * 1024,
   imageBytes: 4 * 1024 * 1024,
 };
+
+function javascriptLimit(path) {
+  return path.startsWith("assets/createQuantumDevilGame-")
+    ? limits.lazyGameJavascriptGzip
+    : limits.javascriptGzip;
+}
 
 function filesUnder(directory) {
   return readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
@@ -27,7 +34,7 @@ for (const file of filesUnder(dist)) {
   if (extension === "js" || extension === "css") {
     checkedAssets += 1;
     const gzipBytes = gzipSync(readFileSync(file)).length;
-    const limit = extension === "js" ? limits.javascriptGzip : limits.cssGzip;
+    const limit = extension === "js" ? javascriptLimit(path) : limits.cssGzip;
     if (gzipBytes > limit) failures.push(`${path} exceeds ${(limit / 1024).toFixed(0)} KiB gzip`);
   }
 
