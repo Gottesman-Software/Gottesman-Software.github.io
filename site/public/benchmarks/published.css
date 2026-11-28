@@ -167,3 +167,367 @@
     border-bottom: 0;
   }
 }
+
+.key-dot.runnable {
+  background: #737373;
+}
+
+.key-dot.published,
+.key-dot.planned,
+.key-dot.verified {
+  background: #737373;
+}
+
+.benchmark-tabs {
+  display: flex;
+  overflow-x: auto;
+  border-bottom: 1px solid #cfdce8;
+  margin-top: 30px;
+  scrollbar-width: thin;
+}
+
+.benchmark-tab {
+  position: relative;
+  display: grid;
+  min-width: 190px;
+  flex: 1 0 0;
+  gap: 2px;
+  border: 1px solid #d9e4ee;
+  border-bottom: 0;
+  padding: 16px 18px;
+  background: #f5f8fc;
+  color: #52687d;
+  cursor: pointer;
+  text-align: left;
+}
+
+.benchmark-tab + .benchmark-tab {
+  border-left: 0;
+}
+
+.benchmark-tab::after {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 3px;
+  background: transparent;
+  content: "";
+}
+
+.benchmark-tab span {
+  color: #163a5b;
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.benchmark-tab small {
+  color: #6e8194;
+  font-size: 12px;
+}
+
+.benchmark-tab:hover {
+  background: #edf4fa;
+}
+
+.benchmark-tab.is-active {
+  background: #fff;
+  color: #0c2440;
+}
+
+.benchmark-tab.is-active::after {
+  background: #1471a9;
+}
+
+.benchmark-tab-panel {
+  position: relative;
+  z-index: 1;
+  border: 1px solid #cfdce8;
+  border-top: 0;
+  background: #fff;
+  box-shadow: 0 24px 54px rgba(15, 35, 55, 0.14);
+}
+
+.benchmark-tab-panel[hidden] {
+  display: none;
+}
+
+.benchmark-panel-head {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 28px;
+  padding: 28px 30px 24px;
+}
+
+.panel-label {
+  margin: 0 0 7px;
+  color: #1471a9;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+}
+
+.benchmark-panel-head h3 {
+  margin: 0;
+  color: #0c2440;
+  font-size: 28px;
+  letter-spacing: -0.04em;
+}
+
+.benchmark-panel-head p:last-child {
+  max-width: 760px;
+  margin: 7px 0 0;
+  color: #5b7084;
+  font-size: 13px;
+}
+
+.panel-source,
+.run-strip a {
+  color: #125c96;
+  font-size: 13px;
+  font-weight: 750;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.panel-source:hover,
+.run-strip a:hover,
+.benchmark-table a:hover,
+.literature-table a:hover {
+  text-decoration: underline;
+}
+
+.benchmark-table-wrap,
+.literature-table-wrap {
+  overflow-x: auto;
+  border-top: 1px solid #dce6ef;
+}
+
+.benchmark-table,
+.literature-table {
+  width: 100%;
+  border-collapse: collapse;
+  color: #344e67;
+  font-size: 13px;
+}
+
+.benchmark-table {
+  min-width: 980px;
+}
+
+.literature-table {
+  min-width: 1120px;
+  background: #fff;
+}
+
+.benchmark-table caption,
+.literature-table caption {
+  padding: 16px 24px 10px;
+  color: #73869a;
+  font-size: 11px;
+  font-weight: 700;
+  text-align: left;
+}
+
+.benchmark-table th,
+.benchmark-table td,
+.literature-table th,
+.literature-table td {
+  border-bottom: 1px solid #e3eaf1;
+  padding: 16px 18px;
+  text-align: left;
+  vertical-align: top;
+}
+
+.benchmark-table thead th,
+.literature-table thead th {
+  background: #f2f6fa;
+  color: #516a81;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.benchmark-table tbody th,
+.literature-table tbody th {
+  color: #102d49;
+  font-weight: 750;
+}
+
+.benchmark-table tbody tr:hover,
+.literature-table tbody tr:hover {
+  background: #f8fbfd;
+}
+
+.benchmark-table a,
+.literature-table a {
+  color: #125c96;
+  font-weight: 750;
+  text-decoration: none;
+}
+
+.metric-value,
+.literature-value {
+  color: #0c2440;
+  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.table-status,
+.domain-tag {
+  display: inline-flex;
+  align-items: center;
+  min-height: 26px;
+  border: 1px solid #c9c9c9;
+  border-radius: 2px;
+  padding: 4px 9px;
+  background: transparent;
+  color: #343434;
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.table-status.published {
+  background: transparent;
+  color: #343434;
+}
+
+.table-status.runnable {
+  background: transparent;
+  color: #343434;
+}
+
+.table-status.planned {
+  background: transparent;
+  color: #343434;
+}
+
+.run-strip {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 16px;
+  padding: 19px 24px;
+  background: #071e34;
+  color: #fff;
+}
+
+.run-strip > div {
+  display: grid;
+  min-width: 0;
+  gap: 5px;
+}
+
+.run-strip span {
+  color: #8bdcf3;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+.run-strip code {
+  overflow-wrap: anywhere;
+  color: #f4f8fb;
+  font-size: 13px;
+}
+
+.run-strip button {
+  min-height: 38px;
+  border: 1px solid #8bdcf3;
+  border-radius: 4px;
+  padding: 8px 13px;
+  background: #8bdcf3;
+  color: #08233b;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.run-strip button:hover {
+  background: #b6f1f8;
+}
+
+.run-strip a {
+  color: #8bdcf3;
+}
+
+.literature-table-wrap {
+  border: 1px solid #d6e2ec;
+  background: #fff;
+  box-shadow: 0 24px 54px rgba(15, 35, 55, 0.14);
+}
+
+.literature-table th:nth-child(6),
+.literature-table td:nth-child(6) {
+  min-width: 300px;
+}
+
+.domain-tag.control {
+  background: transparent;
+  color: #343434;
+}
+
+.domain-tag.timing {
+  background: transparent;
+  color: #343434;
+}
+
+.domain-tag.qec {
+  background: transparent;
+  color: #343434;
+}
+
+.domain-tag.photonics {
+  background: transparent;
+  color: #343434;
+}
+
+.hero {
+  background: #000;
+}
+
+.hero-schematic {
+  border-color: #3b3b3b;
+  background: #0b0b0b;
+}
+
+.schematic-row,
+.schematic-row-muted {
+  border-color: #3b3b3b;
+  background: #111;
+}
+
+@media (max-width: 700px) {
+  .benchmark-tab {
+    min-width: 170px;
+    padding: 14px 15px;
+  }
+
+  .benchmark-panel-head {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 12px;
+    padding: 22px 20px;
+  }
+
+  .benchmark-panel-head h3 {
+    font-size: 25px;
+  }
+
+  .run-strip {
+    grid-template-columns: 1fr;
+    padding: 18px 20px;
+  }
+
+  .run-strip button,
+  .run-strip a {
+    width: 100%;
+    text-align: center;
+  }
+}
