@@ -2202,12 +2202,6 @@ h3 {
   padding: 18px;
 }
 
-.home-benchmark-literature-heading strong {
-  color: var(--muted);
-  font-size: 12px;
-  font-weight: 600;
-}
-
 .home-benchmark-literature-list {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));

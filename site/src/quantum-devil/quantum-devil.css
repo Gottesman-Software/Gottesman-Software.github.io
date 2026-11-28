@@ -1,0 +1,282 @@
+.qd-launch-button {
+  display: inline-flex;
+  width: fit-content;
+  min-height: 48px;
+  align-items: center;
+  justify-content: center;
+  gap: 11px;
+  border: 1px solid #111827;
+  padding: 0 18px;
+  background: #111827;
+  color: #fff;
+  cursor: pointer;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 800;
+  transition: background 160ms ease, border-color 160ms ease, transform 160ms ease;
+}
+
+.qd-launch-button:hover,
+.qd-launch-button:focus-visible {
+  border-color: #0891b2;
+  background: #0891b2;
+  transform: translateY(-2px);
+}
+
+.qd-launch-button span {
+  color: #22d3ee;
+  font-size: 12px;
+}
+
+.qd-dialog {
+  width: min(1000px, calc(100vw - 32px));
+  max-width: none;
+  max-height: calc(100dvh - 32px);
+  overflow: hidden;
+  border: 1px solid rgba(139, 220, 243, 0.46);
+  padding: 0;
+  background: #05070b;
+  color: #f8fafc;
+  box-shadow: 0 36px 120px rgba(0, 0, 0, 0.64);
+}
+
+.qd-dialog::backdrop {
+  background: rgba(2, 3, 7, 0.84);
+  backdrop-filter: blur(7px);
+}
+
+.qd-game-shell {
+  display: grid;
+  max-height: calc(100dvh - 34px);
+  overflow: auto;
+  background:
+    linear-gradient(135deg, rgba(34, 211, 238, 0.1), transparent 32%),
+    #05070b;
+}
+
+.qd-header {
+  display: flex;
+  min-height: 78px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  border-bottom: 1px solid rgba(139, 220, 243, 0.22);
+  padding: 14px 18px;
+}
+
+.qd-header h2 {
+  margin: 4px 0 0;
+  color: #fff;
+  font-size: 26px;
+  line-height: 1;
+  letter-spacing: 0;
+}
+
+.qd-experiment-label {
+  color: #22d3ee;
+  font-family: "Roboto Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.qd-header-tools {
+  display: flex;
+  gap: 7px;
+}
+
+.qd-icon-button {
+  display: inline-grid;
+  width: 38px;
+  height: 38px;
+  place-items: center;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  padding: 0;
+  background: transparent;
+  color: #fff;
+  cursor: pointer;
+  font-size: 22px;
+}
+
+.qd-icon-button:hover,
+.qd-icon-button:focus-visible {
+  border-color: #22d3ee;
+  background: rgba(34, 211, 238, 0.12);
+}
+
+.qd-status {
+  display: grid;
+  grid-template-columns: auto 1fr auto auto;
+  gap: 18px;
+  align-items: center;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  padding: 10px 18px;
+  color: rgba(255, 255, 255, 0.62);
+  font-family: "Roboto Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 10px;
+  text-transform: uppercase;
+}
+
+.qd-status strong {
+  overflow: hidden;
+  color: #fff;
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.qd-viewport {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: #05070b;
+}
+
+.qd-game-host,
+.qd-game-host canvas {
+  width: 100% !important;
+  height: 100% !important;
+}
+
+.qd-game-host canvas {
+  display: block;
+  touch-action: none;
+}
+
+.qd-game-message {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: #05070b;
+  color: #8bdcf3;
+  font-family: "Roboto Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 13px;
+}
+
+.qd-game-message.is-error {
+  color: #ff9caf;
+}
+
+.qd-touch-controls {
+  display: none;
+  justify-content: space-between;
+  gap: 20px;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  padding: 12px 16px;
+}
+
+.qd-touch-direction,
+.qd-touch-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.qd-touch-controls button {
+  min-width: 54px;
+  height: 48px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  padding: 0 14px;
+  background: #0c1724;
+  color: #fff;
+  touch-action: none;
+  font: inherit;
+  font-weight: 800;
+}
+
+.qd-touch-controls button:active {
+  border-color: #22d3ee;
+  background: #123149;
+}
+
+.qd-touch-controls .is-measure {
+  border-color: #8b5cf6;
+  color: #d8caff;
+  font-size: 12px;
+}
+
+.qd-instructions {
+  margin: 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  padding: 11px 18px 13px;
+  color: rgba(255, 255, 255, 0.58);
+  font-family: "Roboto Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 10px;
+  line-height: 1.45;
+  text-align: center;
+}
+
+.qd-game-shell:fullscreen {
+  width: 100vw;
+  height: 100vh;
+  align-content: center;
+}
+
+.qd-game-shell:fullscreen .qd-viewport {
+  max-height: calc(100vh - 150px);
+}
+
+@media (pointer: coarse), (max-width: 760px) {
+  .qd-touch-controls {
+    display: flex;
+  }
+}
+
+@media (max-width: 640px) {
+  .qd-dialog {
+    width: 100vw;
+    height: 100dvh;
+    max-height: none;
+    border: 0;
+  }
+
+  .qd-game-shell {
+    height: 100dvh;
+    max-height: none;
+    align-content: start;
+  }
+
+  .qd-header {
+    min-height: 68px;
+    padding: 10px 12px;
+  }
+
+  .qd-header h2 {
+    font-size: 21px;
+  }
+
+  .qd-icon-button {
+    width: 36px;
+    height: 36px;
+  }
+
+  .qd-status {
+    grid-template-columns: auto 1fr auto;
+    gap: 10px;
+    padding: 9px 12px;
+  }
+
+  .qd-status span:last-child {
+    display: none;
+  }
+
+  .qd-viewport {
+    margin: auto 0;
+  }
+
+  .qd-instructions {
+    display: none;
+  }
+
+  .qd-touch-controls {
+    margin-top: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .qd-launch-button {
+    transition: none;
+  }
+}

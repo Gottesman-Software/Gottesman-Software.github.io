@@ -1,5 +1,6 @@
 import React from "react";
 import { benchmarkSummary } from "./benchmark-summary.js";
+import QuantumDevilDialog from "./quantum-devil/QuantumDevilDialog.jsx";
 import { routeMeta, siteOrigin } from "./route-meta.js";
 import {
   hasAnalyticsMeasurementId,
@@ -1956,34 +1957,53 @@ function Hero({ onNavigate }) {
 }
 
 function HomeIntro() {
+  const [gameOpen, setGameOpen] = React.useState(false);
+
+  const openGame = () => {
+    trackEvent("quantum_devil_opened", { source: "home_intro" });
+    setGameOpen(true);
+  };
+
+  const closeGame = () => {
+    trackEvent("quantum_devil_closed", { source: "home_intro" });
+    setGameOpen(false);
+  };
+
   return (
-    <section className="section home-intro-section">
-      <div className="home-intro-grid">
-        <div className="home-intro-copy">
-          <p className="eyebrow">Research group</p>
-          <h2>A university-led software effort for fault-tolerant photonics.</h2>
-          <p className="status-note">
-            We build inspectable research tools, not a black-box platform.
-          </p>
-          <p>
-            Circuit sources, numerical assumptions, decoder settings, seeds, backend policies, and
-            artifact locations remain connected to each result.
-          </p>
-          <p>
-            The name references the stabilizer and fault-tolerance tradition that shaped modern
-            quantum error correction. The work carries that discipline into photonic research
-            software and carefully bounded prototype workflows.
-          </p>
+    <>
+      <section className="section home-intro-section">
+        <div className="home-intro-grid">
+          <div className="home-intro-copy">
+            <p className="eyebrow">Research group</p>
+            <h2>A university-led software effort for fault-tolerant photonics.</h2>
+            <p className="status-note">
+              We build inspectable research tools, not a black-box platform.
+            </p>
+            <p>
+              Circuit sources, numerical assumptions, decoder settings, seeds, backend policies, and
+              artifact locations remain connected to each result.
+            </p>
+            <p>
+              The name references the stabilizer and fault-tolerance tradition that shaped modern
+              quantum error correction. The work carries that discipline into photonic research
+              software and carefully bounded prototype workflows.
+            </p>
+            <button className="qd-launch-button" type="button" onClick={openGame}>
+              <span aria-hidden="true">▶</span>
+              Play Quantum Devil
+            </button>
+          </div>
+          <figure className="home-intro-visual">
+            <img
+              src="/assets/home/research-collaboration.webp"
+              alt="Illustrative university research team collaborating around a photonics optical bench"
+              loading="lazy"
+            />
+          </figure>
         </div>
-        <figure className="home-intro-visual">
-          <img
-            src="/assets/home/research-collaboration.webp"
-            alt="Illustrative university research team collaborating around a photonics optical bench"
-            loading="lazy"
-          />
-        </figure>
-      </div>
-    </section>
+      </section>
+      <QuantumDevilDialog open={gameOpen} onClose={closeGame} />
+    </>
   );
 }
 
@@ -2038,11 +2058,10 @@ function BenchmarkPulse() {
 
 function BenchmarkHighlights() {
   return (
-    <section className="home-benchmark-preview" aria-labelledby="home-benchmark-title">
+    <section className="home-benchmark-preview" aria-label="Benchmark Observatory">
       <div className="home-benchmark-head">
         <div>
           <p className="eyebrow">Benchmark Observatory</p>
-          <h2 id="home-benchmark-title">The evidence is stronger than the headline.</h2>
           <p>
             Published results, exact conditions, and verification boundaries are one click away.
           </p>
@@ -2055,7 +2074,6 @@ function BenchmarkHighlights() {
       <div className="home-benchmark-literature">
         <div className="home-benchmark-literature-heading">
           <span>Literature evidence</span>
-          <strong>{benchmarkSummary.literatureAnchors} published anchors</strong>
         </div>
         <div className="home-benchmark-literature-list">
           {benchmarkLiterature.map((item) => (
