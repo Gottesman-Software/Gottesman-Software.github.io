@@ -179,7 +179,8 @@ export default function QuantumDevilDialog({ open, onClose }) {
         </div>
 
         <p className="qd-instructions" id="quantum-devil-description">
-          Move with arrows or A/D. Jump with Space, W, or ↑. Press M to measure. Press R to restart.
+          Move with arrows or A/D. Jump with Space, W, or ↑. Avoid falling photons. Press M to measure
+          and R to restart.
         </p>
       </div>
     </dialog>

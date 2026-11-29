@@ -911,38 +911,27 @@ const researchThesisItems = [
   },
 ];
 
-const workflowSteps = [
+const institutionalConnections = [
   {
-    step: "01",
-    name: "SchroSIM",
-    label: "Design",
-    path: "/software",
-    output: "PhotonicCircuit IR",
-    copy: "Define continuous-variable photonic circuits, check backend policy, and produce simulator-ready workloads.",
+    name: "TU Bergakademie Freiberg",
+    location: "Freiberg, Germany",
+    logo: "/assets/affiliations/tubaf-logo.svg",
+    logoAlt: "TU Bergakademie Freiberg",
+    href: "https://tu-freiberg.de/en",
   },
   {
-    step: "02",
-    name: "LiDMaS+",
-    label: "Decode",
-    path: "/software",
-    output: "Replayable QEC runs",
-    copy: "Attach noise models, decoder settings, seeds, and result artifacts to fault-tolerance studies.",
+    name: "Georgia Institute of Technology",
+    location: "Atlanta, United States",
+    logo: "/assets/affiliations/georgia-tech-logo.png",
+    logoAlt: "Georgia Tech",
+    href: "https://www.gatech.edu/",
   },
   {
-    step: "03",
-    name: "Photon-QDrivers",
-    label: "Control",
-    path: "/lab",
-    output: "Validated execution boundary",
-    copy: "Route workloads through emulators, native boundaries, FPGA paths, and hardware-adapter contracts.",
-  },
-  {
-    step: "04",
-    name: "Prototype Lab",
-    label: "Validate",
-    path: "/lab",
-    output: "Evidence for collaboration",
-    copy: "Use controlled prototype workflows to test circuit, decoder, and control assumptions before broader lab evaluation.",
+    name: "Universidade Federal de Juiz de Fora",
+    location: "Juiz de Fora, Brazil",
+    logo: "/assets/affiliations/ufjf-logo.png",
+    logoAlt: "Universidade Federal de Juiz de Fora",
+    href: "https://www2.ufjf.br/ufjf/",
   },
 ];
 
@@ -1081,29 +1070,32 @@ const researchSpotlight = {
 
 const researchAgenda = [
   {
-    signal: "SIM",
-    title: "Model photonic circuits.",
-    body:
-      "Use SchroSIM to test circuit assumptions, runtime policy, and simulator behavior.",
-    outputs: ["circuit IR", "validation gates"],
+    signal: "SIMULATE",
+    title: "SchroSIM",
+    problem:
+      "Photonic circuit studies are often tied to simulator-specific models, making designs difficult to move, compare, and reproduce across compute backends.",
+    objective:
+      "Provide a hardware-agnostic circuit workflow that exposes assumptions, validates backend policy, and produces reproducible simulator-ready workloads.",
     image: "/assets/software/schrosim-ui-preview.gif",
     imageAlt: "Actual SchroSIM circuit simulation workspace",
   },
   {
-    signal: "QEC",
-    title: "Test decoder claims.",
-    body:
-      "Use LiDMaS+ to compare thresholds, estimators, and replayed syndrome streams.",
-    outputs: ["decoder traces", "threshold studies"],
+    signal: "DECODE",
+    title: "LiDMaS+",
+    problem:
+      "Quantum error-correction results are difficult to audit when noise models, decoder settings, seeds, and syndrome records are separated from the reported result.",
+    objective:
+      "Make decoder studies replayable and comparable by keeping configurations, provenance, warnings, and result artifacts attached to every run.",
     image: "/assets/research/decoder-dependence-spotlight.png",
     imageAlt: "First page of the published decoder-dependence study",
   },
   {
-    signal: "LAB",
-    title: "Translate evidence to control.",
-    body:
-      "Use Photon-QDrivers to carry validated workloads toward board and partner-lab checks.",
-    outputs: ["timing evidence", "claim labels"],
+    signal: "CONTROL",
+    title: "Photon-QDrivers",
+    problem:
+      "Moving a validated photonic workload into laboratory control requires different emulator, native-runtime, FPGA, and hardware-adapter interfaces.",
+    objective:
+      "Define a traceable execution boundary that carries validated workloads through software-controlled prototype tests before partner-lab hardware evaluation.",
     image: "/assets/software/photon-qdrivers-compile-run-flow.png",
     imageAlt: "Photon-QDrivers compile and run workflow",
   },
@@ -2137,33 +2129,40 @@ function ResearchThesis({ onNavigate }) {
   );
 }
 
-function IntegratedWorkflow({ onNavigate }) {
+function InstitutionalConnections() {
   return (
-    <section className="section workflow-section">
+    <section className="section affiliations-section" aria-labelledby="institutional-connections-title">
       <div className="section-heading compact">
-        <p className="eyebrow">Integrated Workflow</p>
-        <h2>A defined path from circuit intent to reviewable evidence.</h2>
+        <p className="eyebrow">Institutional connections</p>
+        <h2 id="institutional-connections-title">Research shaped across academic communities.</h2>
         <p>
-          Every step has a defined input, output, validation boundary, and route back to the source
-          or software layer that produced it.
+          Institutions connected to the research group&apos;s academic, technical, and collaborative
+          work.
         </p>
       </div>
-      <div className="workflow-track" aria-label="Gottesman Software research workflow">
-        {workflowSteps.map((item) => (
-          <PageLink
-            className="workflow-step"
-            key={item.name}
-            to={item.path}
-            onNavigate={onNavigate}
+      <div className="affiliations-grid">
+        {institutionalConnections.map((institution) => (
+          <a
+            className="affiliation-item"
+            href={institution.href}
+            key={institution.name}
+            rel="noreferrer"
+            target="_blank"
           >
-            <span>{item.step}</span>
-            <p className="mono-label">{item.label}</p>
-            <h3>{item.name}</h3>
-            <p>{item.copy}</p>
-            <strong>{item.output}</strong>
-          </PageLink>
+            <span className="affiliation-logo-frame">
+              <img src={institution.logo} alt={institution.logoAlt} loading="lazy" />
+            </span>
+            <span className="affiliation-meta">
+              <strong>{institution.name}</strong>
+              <small>{institution.location}</small>
+            </span>
+          </a>
         ))}
       </div>
+      <p className="affiliations-note">
+        Institutional marks identify academic connections only and do not imply sponsorship or
+        endorsement of Gottesman Software.
+      </p>
     </section>
   );
 }
@@ -3059,10 +3058,10 @@ function ResearchProgramOverview() {
     <section className="section research-program-section flush-top">
       <div className="section-heading">
         <p className="eyebrow">Research in three views</p>
-        <h2>See the program before reading the papers.</h2>
+        <h2>Three flagship tools for three research bottlenecks.</h2>
         <p>
-          The work moves from photonic models, to decoder evidence, to controlled execution, with
-          the working interface or publication shown beside each theme.
+          Each software project addresses a distinct problem between photonic circuit intent,
+          decoder evidence, and controlled prototype execution.
         </p>
       </div>
       <div className="research-agenda-grid">
@@ -3074,12 +3073,16 @@ function ResearchProgramOverview() {
             <div className="research-agenda-card-body">
               <span>{item.signal}</span>
               <h3>{item.title}</h3>
-              <p>{item.body}</p>
-              <ul>
-                {item.outputs.map((output) => (
-                  <li key={output}>{output}</li>
-                ))}
-              </ul>
+              <dl className="research-agenda-details">
+                <div>
+                  <dt>Industrial problem</dt>
+                  <dd>{item.problem}</dd>
+                </div>
+                <div>
+                  <dt>Software objective</dt>
+                  <dd>{item.objective}</dd>
+                </div>
+              </dl>
             </div>
           </article>
         ))}
@@ -3103,50 +3106,6 @@ function ClaimEvidencePipeline() {
             <p>{item.copy}</p>
           </article>
         ))}
-      </div>
-    </section>
-  );
-}
-
-function LidmasReferenceExperiment() {
-  const steps = [
-    ["01", "Freeze input", "Use versioned fixtures or sampled public records."],
-    ["02", "Normalize", "Convert each record to the documented decoder I/O contract."],
-    ["03", "Replay", "Run MWPM, UF, BP, and neural guidance with fixed settings."],
-    ["04", "Validate", "Check parsing, decoder identity, warning paths, and correction volume."],
-    ["05", "Package", "Regenerate summaries and compare the recorded artifact hashes."],
-  ];
-
-  return (
-    <section className="section research-reference-section">
-      <div className="section-heading">
-        <div>
-          <p className="eyebrow">Reference experiment</p>
-          <h2>A published LiDMaS+ replay path that can be inspected end to end.</h2>
-        </div>
-        <p>
-          This evidence path covers simulation fixtures and sampled public records. It does not
-          claim live photonic hardware execution or full SchroSIM-to-Photon-QDrivers validation.
-        </p>
-      </div>
-      <div className="research-reference-track">
-        {steps.map(([step, title, copy]) => (
-          <article key={step}>
-            <span>{step}</span>
-            <h3>{title}</h3>
-            <p>{copy}</p>
-          </article>
-        ))}
-      </div>
-      <div className="research-release-band">
-        <div><span>Release</span><strong>LiDMaS+ v1.2.2</strong><small>15 July 2026</small></div>
-        <div><span>Runtime</span><strong>C++20 + Python</strong><small>Python 3.9+</small></div>
-        <div><span>License</span><strong>MIT</strong><small>Versioned public source</small></div>
-        <div className="research-release-links">
-          <a href="https://pypi.org/project/lidmas/" target="_blank" rel="noreferrer">PyPI ↗</a>
-          <a href="https://github.com/Gottesman-Software/lidmas_cpp/tree/v1.2.2" target="_blank" rel="noreferrer">Source tag ↗</a>
-          <a href="https://arxiv.org/abs/2604.15389" target="_blank" rel="noreferrer">Experiment paper ↗</a>
-        </div>
       </div>
     </section>
   );
@@ -3879,7 +3838,7 @@ function ScrollEnhancements({ route }) {
         [
           ".section",
           ".thesis-item",
-          ".workflow-step",
+          ".affiliation-item",
           ".evidence-standard",
           ".software-showcase",
           ".software-result-card",
@@ -3986,7 +3945,7 @@ function HomePage({ route, onNavigate }) {
       <BenchmarkHighlights />
       <HomeIntro />
       <ResearchThesis onNavigate={onNavigate} />
-      <IntegratedWorkflow onNavigate={onNavigate} />
+      <InstitutionalConnections />
     </>
   );
 }
@@ -4010,7 +3969,6 @@ function RoutedPage({ route, onNavigate }) {
       {route === "/research" && (
         <>
           <ResearchProgramOverview />
-          <LidmasReferenceExperiment />
           <ResearchArtifacts />
           <ClaimEvidencePipeline />
         </>

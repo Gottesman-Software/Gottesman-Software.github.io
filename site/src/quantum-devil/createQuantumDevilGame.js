@@ -41,8 +41,10 @@ class QuantumDevilScene extends Phaser.Scene {
       this.physics.world.setBounds(0, 0, GAME_WIDTH, WORLD_HEIGHT);
       this.drawBackground();
       this.createCharacterTextures();
+      this.createPhotonTexture();
       this.createTower();
       this.createPlayer();
+      this.createPhotonHazards();
       this.createKeyboard();
       this.configureCamera();
       this.applyPhase(false);
@@ -75,16 +77,47 @@ class QuantumDevilScene extends Phaser.Scene {
       grid.lineBetween(0, y, GAME_WIDTH, y);
     }
 
-    const waves = this.add.graphics().setDepth(-9);
+    const circuit = this.add.graphics().setDepth(-9);
     [2840, 1880, 780].forEach((baseline, index) => {
-      waves.lineStyle(2, index === 1 ? 0x8b5cf6 : 0x22d3ee, 0.18);
-      waves.beginPath();
-      for (let x = 0; x <= GAME_WIDTH; x += 8) {
-        const y = baseline + Math.sin(x / 38) * 22;
-        x === 0 ? waves.moveTo(x, y) : waves.lineTo(x, y);
-      }
-      waves.strokePath();
+      const accent = index === 1 ? 0x8b5cf6 : 0x22d3ee;
+      circuit.lineStyle(3, accent, 0.14);
+      circuit.beginPath();
+      circuit.moveTo(34, baseline - 24);
+      circuit.lineTo(170, baseline - 24);
+      circuit.lineTo(260, baseline - 62);
+      circuit.lineTo(420, baseline - 62);
+      circuit.lineTo(510, baseline - 24);
+      circuit.lineTo(766, baseline - 24);
+      circuit.strokePath();
+      circuit.beginPath();
+      circuit.moveTo(34, baseline + 24);
+      circuit.lineTo(170, baseline + 24);
+      circuit.lineTo(260, baseline - 14);
+      circuit.lineTo(420, baseline - 14);
+      circuit.lineTo(510, baseline + 24);
+      circuit.lineTo(766, baseline + 24);
+      circuit.strokePath();
+      circuit.strokeCircle(340, baseline - 38, 19);
+      circuit.fillStyle(accent, 0.18);
+      circuit.fillRect(548, baseline - 38, 34, 28);
     });
+  }
+
+  createPhotonTexture() {
+    if (this.textures.exists("qd-falling-photon")) {
+      return;
+    }
+    const graphics = this.make.graphics({ x: 0, y: 0, add: false });
+    graphics.fillStyle(0xfacc15, 0.16);
+    graphics.fillCircle(12, 18, 11);
+    graphics.fillStyle(0xf8fafc, 0.22);
+    graphics.fillRoundedRect(10, 0, 4, 16, 2);
+    graphics.fillStyle(0xfacc15, 0.78);
+    graphics.fillCircle(12, 18, 7);
+    graphics.fillStyle(0xffffff, 1);
+    graphics.fillCircle(10, 16, 3);
+    graphics.generateTexture("qd-falling-photon", 24, 30);
+    graphics.destroy();
   }
 
   createCharacterTextures() {
@@ -255,13 +288,13 @@ class QuantumDevilScene extends Phaser.Scene {
     this.phasePlatforms = [];
 
     this.addHazard(GAME_WIDTH / 2, WORLD_HEIGHT - 8, GAME_WIDTH, 16);
-    this.addPlatform(130, 3160, 260, 76, "checkpoint");
-    this.addPlatform(270, 3000, 220, 22, "crumble");
-    this.addPlatform(520, 2860, 220);
-    this.addPlatform(280, 2720, 220, 22, "crumble");
-    this.addPlatform(520, 2580, 220);
-    this.addPlatform(280, 2440, 220, 22, "crumble");
-    this.addPlatform(400, 2300, 430, 26, "checkpoint");
+    this.addPlatform(130, 3160, 260, 76, "checkpoint", "SOURCE");
+    this.addPlatform(270, 3000, 220, 22, "crumble", "WAVEGUIDE");
+    this.addPlatform(520, 2860, 220, 22, "neutral", "PHASE SHIFTER");
+    this.addPlatform(280, 2720, 220, 22, "crumble", "BEAM SPLITTER");
+    this.addPlatform(520, 2580, 220, 22, "neutral", "KERR");
+    this.addPlatform(280, 2440, 220, 22, "crumble", "COUPLER");
+    this.addPlatform(400, 2300, 360, 26, "checkpoint", "DETECTOR");
 
     this.addPhasePlatform(180, 2160, 190, 0);
     this.addPlatform(440, 2020, 190);
@@ -269,8 +302,8 @@ class QuantumDevilScene extends Phaser.Scene {
     this.addPlatform(390, 1740, 190);
     this.addPhasePlatform(175, 1600, 190, 0);
     this.addPlatform(420, 1460, 190);
-    this.addPhasePlatform(620, 1320, 190, 1);
-    this.addPlatform(400, 1260, 650, 26, "checkpoint");
+    this.addPhasePlatform(620, 1360, 190, 1);
+    this.addPlatform(400, 1260, 360, 26, "checkpoint", "MEASURE");
 
     this.addPhasePlatform(180, 1100, 190, 0, true);
     this.addPlatform(420, 960, 180);
@@ -279,11 +312,11 @@ class QuantumDevilScene extends Phaser.Scene {
     this.addPhasePlatform(180, 540, 190, 0, true);
     this.addPlatform(420, 400, 180);
     this.addPhasePlatform(610, 270, 190, 1, true);
-    this.addPlatform(410, 140, 260, 24, "summit");
+    this.addPlatform(410, 140, 260, 24, "summit", "READOUT");
     this.addGoal(410, 78);
   }
 
-  addPlatform(x, y, width, height = 22, kind = "neutral") {
+  addPlatform(x, y, width, height = 22, kind = "neutral", label = "") {
     const colors = {
       neutral: 0x173149,
       crumble: 0x24445a,
@@ -297,13 +330,15 @@ class QuantumDevilScene extends Phaser.Scene {
     this.platforms.add(platform);
     platform.body.updateFromGameObject();
     platform.setData("wallDetail", this.addWallFacade(x, y, width, height, accent, kind));
-    if (kind === "checkpoint") {
-      this.add.text(x, y - 28, "CHECKPOINT", {
-        color: "#35e0b8",
+    if (label) {
+      const labelX = kind === "checkpoint" ? x - width / 2 + 12 : x;
+      this.add.text(labelX, y + 9, label, {
+        color: kind === "checkpoint" ? "#7ff6da" : "#b7c5d1",
         fontFamily: "Roboto Mono, monospace",
-        fontSize: "9px",
+        fontSize: "8px",
+        fontStyle: "bold",
         resolution: 2,
-      }).setOrigin(0.5);
+      }).setOrigin(kind === "checkpoint" ? 0 : 0.5, 0.5).setDepth(2);
     }
     return platform;
   }
@@ -342,7 +377,7 @@ class QuantumDevilScene extends Phaser.Scene {
     platform.setData("wallDetail", detail);
     this.phasePlatforms.push({ platform, detail, requiredPhase, color });
 
-    const label = entangled ? `E${requiredPhase}` : `|${requiredPhase}>`;
+    const label = entangled ? `ENTANGLE E${requiredPhase}` : `PHASE |${requiredPhase}>`;
     this.add.text(x, y - 25, label, {
       color: `#${color.toString(16).padStart(6, "0")}`,
       fontFamily: "Roboto Mono, monospace",
@@ -393,6 +428,63 @@ class QuantumDevilScene extends Phaser.Scene {
     });
     this.physics.add.overlap(this.player, this.hazards, () => this.failRun());
     this.physics.add.overlap(this.player, this.goal, () => this.finishRun());
+  }
+
+  createPhotonHazards() {
+    this.fallingPhotons = this.physics.add.group({ allowGravity: false });
+    this.physics.add.overlap(this.player, this.fallingPhotons, (_player, photon) => {
+      photon.destroy();
+      this.failRun();
+    });
+    this.physics.add.collider(this.fallingPhotons, this.platforms, (photon) => {
+      this.createPhotonImpact(photon.x, photon.y);
+      photon.destroy();
+    });
+    this.photonTimer = this.time.addEvent({
+      delay: 1350,
+      loop: true,
+      callback: () => this.queueFallingPhoton(),
+    });
+  }
+
+  queueFallingPhoton() {
+    if (this.completed || this.dying || !this.player?.body || this.player.y > START_Y - 180) {
+      return;
+    }
+    const view = this.cameras.main.worldView;
+    const x = Phaser.Math.Between(70, GAME_WIDTH - 70);
+    const warning = this.add.circle(x, view.top + 18, 8, 0xfacc15, 0.9).setDepth(12);
+    warning.setStrokeStyle(2, 0xffffff, 0.9);
+    this.tweens.add({
+      targets: warning,
+      alpha: 0.18,
+      scale: 1.7,
+      yoyo: true,
+      repeat: 2,
+      duration: 110,
+      onComplete: () => {
+        const spawnY = this.cameras.main.worldView.top - 24;
+        warning.destroy();
+        if (this.completed || this.dying) {
+          return;
+        }
+        const photon = this.fallingPhotons.create(x, spawnY, "qd-falling-photon");
+        photon.setDepth(11);
+        photon.body.setCircle(7, 5, 11);
+        photon.setVelocityY(250 + this.zoneIndex * 55 + Phaser.Math.Between(0, 55));
+      },
+    });
+  }
+
+  createPhotonImpact(x, y) {
+    const flash = this.add.circle(x, y, 7, 0xfacc15, 0.82).setDepth(9);
+    this.tweens.add({
+      targets: flash,
+      alpha: 0,
+      scale: 2.4,
+      duration: 180,
+      onComplete: () => flash.destroy(),
+    });
   }
 
   spawnMotionBurst(kind) {
@@ -731,6 +823,12 @@ class QuantumDevilScene extends Phaser.Scene {
 
     this.playerGlow.setPosition(this.player.x, this.player.y).setAlpha(grounded ? 0.1 : 0.2);
     this.updateZoneAndCheckpoint();
+
+    this.fallingPhotons?.getChildren().forEach((photon) => {
+      if (photon.active && photon.y > this.cameras.main.worldView.bottom + 70) {
+        photon.destroy();
+      }
+    });
 
     this.emitState();
 
