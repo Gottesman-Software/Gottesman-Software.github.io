@@ -1,10 +1,12 @@
 import React from "react";
 
 const INITIAL_STATUS = {
-  level: 1,
-  levelName: "Detector floor",
+  zone: 1,
+  zoneName: "Detector ascent",
   phase: "|0>",
   deaths: 0,
+  altitude: 0,
+  score: 0,
   completed: false,
 };
 
@@ -147,8 +149,10 @@ export default function QuantumDevilDialog({ open, onClose }) {
         </header>
 
         <div className="qd-status" aria-live="polite">
-          <span>Level {status.level}/3</span>
-          <strong>{status.completed ? "Experiment complete" : status.levelName}</strong>
+          <span>Zone {status.zone}/3</span>
+          <strong>{status.completed ? "Summit reached" : status.zoneName}</strong>
+          <span>Altitude {status.altitude}%</span>
+          <span>Coherence {String(status.score).padStart(4, "0")}</span>
           <span>State {status.phase}</span>
           <span>Retries {status.deaths}</span>
         </div>
