@@ -107,7 +107,7 @@
 
 .qd-status {
   display: grid;
-  grid-template-columns: auto 1fr auto auto auto;
+  grid-template-columns: auto 1fr auto auto auto auto;
   gap: 18px;
   align-items: center;
   border-bottom: 1px solid rgba(255, 255, 255, 0.12);
@@ -259,6 +259,7 @@
     padding: 9px 12px;
   }
 
+  .qd-status span:nth-of-type(2),
   .qd-status span:nth-last-child(-n + 2) {
     display: none;
   }

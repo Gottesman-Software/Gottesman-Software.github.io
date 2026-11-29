@@ -6,6 +6,7 @@ const INITIAL_STATUS = {
   phase: "|0>",
   deaths: 0,
   altitude: 0,
+  score: 0,
   completed: false,
 };
 
@@ -151,6 +152,7 @@ export default function QuantumDevilDialog({ open, onClose }) {
           <span>Zone {status.zone}/3</span>
           <strong>{status.completed ? "Summit reached" : status.zoneName}</strong>
           <span>Altitude {status.altitude}%</span>
+          <span>Coherence {String(status.score).padStart(4, "0")}</span>
           <span>State {status.phase}</span>
           <span>Retries {status.deaths}</span>
         </div>

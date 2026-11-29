@@ -3,6 +3,7 @@ import Phaser from "phaser";
 const GAME_WIDTH = 800;
 const GAME_HEIGHT = 600;
 const RENDER_SCALE = 2;
+const MASCOT_SCALE = 0.82;
 const WORLD_HEIGHT = 3300;
 const START_Y = 3080;
 const ZONE_NAMES = ["Detector ascent", "Superposition shaft", "Entangled summit"];
@@ -255,10 +256,6 @@ class QuantumDevilScene extends Phaser.Scene {
     this.phasePlatforms = [];
 
     this.addHazard(GAME_WIDTH / 2, WORLD_HEIGHT - 8, GAME_WIDTH, 16);
-    this.addZoneLabel(2870, "01", "DETECTOR ASCENT", "Platforms collapse after observation.", 0x22d3ee);
-    this.addZoneLabel(2200, "02", "SUPERPOSITION SHAFT", "Measure to select the next path.", 0x8b5cf6);
-    this.addZoneLabel(1160, "03", "ENTANGLED SUMMIT", "Alternate the linked platform states.", 0x35e0b8);
-
     this.addPlatform(130, 3160, 260, 76, "checkpoint");
     this.addPlatform(270, 3000, 220, 22, "crumble");
     this.addPlatform(520, 2860, 220);
@@ -285,29 +282,6 @@ class QuantumDevilScene extends Phaser.Scene {
     this.addPhasePlatform(610, 270, 190, 1, true);
     this.addPlatform(410, 140, 260, 24, "summit");
     this.addGoal(410, 78);
-  }
-
-  addZoneLabel(y, number, title, subtitle, color) {
-    this.add.text(30, y - 56, `${number} / 03`, {
-      color: `#${color.toString(16).padStart(6, "0")}`,
-      fontFamily: "Roboto Mono, monospace",
-      fontSize: "13px",
-      fontStyle: "bold",
-      resolution: 2,
-    });
-    this.add.text(30, y - 32, title, {
-      color: "#f8fafc",
-      fontFamily: "Arial, sans-serif",
-      fontSize: "25px",
-      fontStyle: "bold",
-      resolution: 2,
-    });
-    this.add.text(30, y + 2, subtitle, {
-      color: "#8ba2b5",
-      fontFamily: "Roboto Mono, monospace",
-      fontSize: "11px",
-      resolution: 2,
-    });
   }
 
   addPlatform(x, y, width, height = 22, kind = "neutral") {
@@ -383,9 +357,10 @@ class QuantumDevilScene extends Phaser.Scene {
 
   createPlayer() {
     const spawn = CHECKPOINTS[this.checkpointZone];
-    this.playerGlow = this.add.circle(spawn.x, spawn.y, 42, 0x22d3ee, 0.1).setDepth(8);
+    this.playerGlow = this.add.circle(spawn.x, spawn.y, 34, 0x22d3ee, 0.1).setDepth(8);
     this.player = this.physics.add.sprite(spawn.x, spawn.y, "qd-mascot-idle-a").setDepth(10);
     this.player.body.setSize(38, 58).setOffset(13, 14);
+    this.player.setScale(MASCOT_SCALE);
     this.player.body.setCollideWorldBounds(true);
     this.player.body.setMaxVelocity(310, 760);
     this.player.body.setDragX(1050);
@@ -406,7 +381,7 @@ class QuantumDevilScene extends Phaser.Scene {
       const direction = index % 2 === 0 ? -1 : 1;
       const particle = this.add.circle(
         this.player.x + Phaser.Math.Between(-10, 10),
-        this.player.y + 28,
+        this.player.y + 22,
         Phaser.Math.Between(2, 4),
         color,
         0.72,
@@ -540,44 +515,115 @@ class QuantumDevilScene extends Phaser.Scene {
     if (this.dying || this.completed) {
       return;
     }
+    this.zoneIndex = 2;
+    this.checkpointZone = 2;
     this.completed = true;
     this.dying = false;
     this.player.body.enable = false;
     this.physics.pause();
-    this.cameras.main.flash(180, 53, 224, 184, false);
+    this.cameras.main.stopFollow();
+    this.cameras.main.centerOn(GAME_WIDTH / 2, GAME_HEIGHT / 2);
+    this.emitState(true);
+    this.playThunderStrike(() => this.showCompletion());
+  }
 
-    this.add.rectangle(GAME_WIDTH / 2, GAME_HEIGHT / 2, 570, 220, 0x061019, 0.97)
+  playThunderStrike(onComplete) {
+    const camera = this.cameras.main;
+    const targetX = this.player.x;
+    const targetY = this.player.y;
+    const startY = -80;
+
+    camera.flash(150, 210, 245, 255, false);
+    camera.shake(320, 0.018);
+
+    [
+      { width: 10, color: 0x22d3ee, alpha: 0.18 },
+      { width: 5, color: 0x8bdcf3, alpha: 0.72 },
+      { width: 2, color: 0xffffff, alpha: 1 },
+    ].forEach(({ width, color, alpha }, layer) => {
+      const bolt = this.add.graphics().setDepth(60 + layer);
+      bolt.lineStyle(width, color, alpha);
+      bolt.beginPath();
+      bolt.moveTo(targetX + Phaser.Math.Between(-24, 24), startY);
+      const segments = 9;
+      for (let index = 1; index < segments; index += 1) {
+        const progress = index / segments;
+        const x = Phaser.Math.Linear(targetX, targetX + Phaser.Math.Between(-44, 44), 1 - progress);
+        bolt.lineTo(x, Phaser.Math.Linear(startY, targetY, progress));
+      }
+      bolt.lineTo(targetX, targetY);
+      bolt.strokePath();
+      this.tweens.add({
+        targets: bolt,
+        alpha: 0,
+        duration: 320,
+        delay: layer * 28,
+        onComplete: () => bolt.destroy(),
+      });
+    });
+
+    for (let index = 0; index < 12; index += 1) {
+      const spark = this.add.circle(targetX, targetY, Phaser.Math.Between(2, 5), 0x8bdcf3, 0.9)
+        .setDepth(64);
+      const angle = Phaser.Math.FloatBetween(Math.PI, Math.PI * 2);
+      const distance = Phaser.Math.Between(24, 74);
+      this.tweens.add({
+        targets: spark,
+        x: targetX + Math.cos(angle) * distance,
+        y: targetY + Math.sin(angle) * distance,
+        alpha: 0,
+        scale: 0.2,
+        duration: Phaser.Math.Between(260, 430),
+        onComplete: () => spark.destroy(),
+      });
+    }
+
+    this.time.delayedCall(360, onComplete);
+  }
+
+  showCompletion() {
+    const coherence = Math.max(0, 1000 - this.deaths * 60);
+    const centerX = this.cameras.main.midPoint.x;
+    const centerY = this.cameras.main.midPoint.y;
+
+    this.add.rectangle(centerX, centerY, 570, 220, 0x061019, 0.97)
       .setStrokeStyle(2, 0x35e0b8, 1)
-      .setScrollFactor(0)
       .setDepth(50);
-    this.add.text(GAME_WIDTH / 2, GAME_HEIGHT / 2 - 46, "SUMMIT REACHED", {
+    this.add.text(centerX, centerY - 46, "SUMMIT REACHED", {
       color: "#f8fafc",
       fontFamily: "Arial, sans-serif",
       fontSize: "31px",
       fontStyle: "bold",
       resolution: 2,
-    }).setOrigin(0.5).setScrollFactor(0).setDepth(51);
-    this.add.text(GAME_WIDTH / 2, GAME_HEIGHT / 2 + 15, `Retries: ${this.deaths}  ·  Press R to climb again`, {
+    }).setOrigin(0.5).setDepth(51);
+    this.add.text(centerX, centerY + 15, `Coherence ${coherence}  ·  Retries ${this.deaths}`, {
       color: "#8be8d1",
       fontFamily: "Roboto Mono, monospace",
       fontSize: "14px",
       resolution: 2,
-    }).setOrigin(0.5).setScrollFactor(0).setDepth(51);
-    this.emitState(true);
+    }).setOrigin(0.5).setDepth(51);
+    this.add.text(centerX, centerY + 55, "Press R to climb again", {
+      color: "#8ba2b5",
+      fontFamily: "Roboto Mono, monospace",
+      fontSize: "11px",
+      resolution: 2,
+    }).setOrigin(0.5).setDepth(51);
   }
 
   emitState(force = false) {
     const playerY = this.player?.y ?? START_Y;
     const altitude = Math.max(0, Math.min(100, Math.round(((START_Y - playerY) / (START_Y - 78)) * 100)));
+    const score = Math.max(0, (this.completed ? 1000 : altitude * 10) - this.deaths * 60);
     const state = {
       zone: this.zoneIndex + 1,
       zoneName: ZONE_NAMES[this.zoneIndex],
       phase: `|${this.phase}>`,
       deaths: this.deaths,
       altitude,
+      score,
       completed: this.completed,
     };
-    const key = `${state.zone}-${state.phase}-${state.deaths}-${state.altitude}-${state.completed}`;
+    const key = `${state.zone}-${state.phase}-${state.deaths}-${state.altitude}-${state.score}-${state.completed}`;
     if (force || key !== this.lastStatusKey) {
       this.lastStatusKey = key;
       this.callbacks.onState?.(state);
@@ -631,7 +677,7 @@ class QuantumDevilScene extends Phaser.Scene {
       this.player.body.setVelocityY(-620);
       this.player.anims.stop();
       this.player.setTexture("qd-mascot-rise");
-      this.player.setScale(0.94, 1.07);
+      this.player.setScale(MASCOT_SCALE * 0.94, MASCOT_SCALE * 1.07);
       this.spawnMotionBurst("jump");
       this.jumpBufferedUntil = 0;
       this.lastGroundedAt = 0;
@@ -643,22 +689,25 @@ class QuantumDevilScene extends Phaser.Scene {
       this.landingUntil = this.time.now + 115;
       this.player.anims.stop();
       this.player.setTexture("qd-mascot-land");
-      this.player.setScale(1.08, 0.9);
+      this.player.setScale(MASCOT_SCALE * 1.08, MASCOT_SCALE * 0.9);
       this.spawnMotionBurst("land");
     }
 
     if (!grounded) {
       this.player.anims.stop();
       this.player.setTexture(this.player.body.velocity.y < 80 ? "qd-mascot-rise" : "qd-mascot-fall");
-      this.player.setScale(this.player.body.velocity.y < 80 ? 0.94 : 1, this.player.body.velocity.y < 80 ? 1.07 : 1.02);
+      this.player.setScale(
+        MASCOT_SCALE * (this.player.body.velocity.y < 80 ? 0.94 : 1),
+        MASCOT_SCALE * (this.player.body.velocity.y < 80 ? 1.07 : 1.02),
+      );
     } else if (this.time.now < this.landingUntil) {
       this.player.anims.stop();
       this.player.setTexture("qd-mascot-land");
     } else if (Math.abs(this.player.body.velocity.x) > 28) {
-      this.player.setScale(1);
+      this.player.setScale(MASCOT_SCALE);
       this.player.play("qd-mascot-run", true);
     } else {
-      this.player.setScale(1);
+      this.player.setScale(MASCOT_SCALE);
       this.player.play("qd-mascot-idle", true);
     }
 
