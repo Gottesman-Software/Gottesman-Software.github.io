@@ -911,38 +911,27 @@ const researchThesisItems = [
   },
 ];
 
-const workflowSteps = [
+const institutionalConnections = [
   {
-    step: "01",
-    name: "SchroSIM",
-    label: "Design",
-    path: "/software",
-    output: "PhotonicCircuit IR",
-    copy: "Define continuous-variable photonic circuits, check backend policy, and produce simulator-ready workloads.",
+    name: "TU Bergakademie Freiberg",
+    location: "Freiberg, Germany",
+    logo: "/assets/affiliations/tubaf-logo.svg",
+    logoAlt: "TU Bergakademie Freiberg",
+    href: "https://tu-freiberg.de/en",
   },
   {
-    step: "02",
-    name: "LiDMaS+",
-    label: "Decode",
-    path: "/software",
-    output: "Replayable QEC runs",
-    copy: "Attach noise models, decoder settings, seeds, and result artifacts to fault-tolerance studies.",
+    name: "Georgia Institute of Technology",
+    location: "Atlanta, United States",
+    logo: "/assets/affiliations/georgia-tech-logo.png",
+    logoAlt: "Georgia Tech",
+    href: "https://www.gatech.edu/",
   },
   {
-    step: "03",
-    name: "Photon-QDrivers",
-    label: "Control",
-    path: "/lab",
-    output: "Validated execution boundary",
-    copy: "Route workloads through emulators, native boundaries, FPGA paths, and hardware-adapter contracts.",
-  },
-  {
-    step: "04",
-    name: "Prototype Lab",
-    label: "Validate",
-    path: "/lab",
-    output: "Evidence for collaboration",
-    copy: "Use controlled prototype workflows to test circuit, decoder, and control assumptions before broader lab evaluation.",
+    name: "Universidade Federal de Juiz de Fora",
+    location: "Juiz de Fora, Brazil",
+    logo: "/assets/affiliations/ufjf-logo.png",
+    logoAlt: "Universidade Federal de Juiz de Fora",
+    href: "https://www2.ufjf.br/ufjf/",
   },
 ];
 
@@ -2137,33 +2126,40 @@ function ResearchThesis({ onNavigate }) {
   );
 }
 
-function IntegratedWorkflow({ onNavigate }) {
+function InstitutionalConnections() {
   return (
-    <section className="section workflow-section">
+    <section className="section affiliations-section" aria-labelledby="institutional-connections-title">
       <div className="section-heading compact">
-        <p className="eyebrow">Integrated Workflow</p>
-        <h2>A defined path from circuit intent to reviewable evidence.</h2>
+        <p className="eyebrow">Institutional connections</p>
+        <h2 id="institutional-connections-title">Research shaped across academic communities.</h2>
         <p>
-          Every step has a defined input, output, validation boundary, and route back to the source
-          or software layer that produced it.
+          Institutions connected to the research group&apos;s academic, technical, and collaborative
+          work.
         </p>
       </div>
-      <div className="workflow-track" aria-label="Gottesman Software research workflow">
-        {workflowSteps.map((item) => (
-          <PageLink
-            className="workflow-step"
-            key={item.name}
-            to={item.path}
-            onNavigate={onNavigate}
+      <div className="affiliations-grid">
+        {institutionalConnections.map((institution) => (
+          <a
+            className="affiliation-item"
+            href={institution.href}
+            key={institution.name}
+            rel="noreferrer"
+            target="_blank"
           >
-            <span>{item.step}</span>
-            <p className="mono-label">{item.label}</p>
-            <h3>{item.name}</h3>
-            <p>{item.copy}</p>
-            <strong>{item.output}</strong>
-          </PageLink>
+            <span className="affiliation-logo-frame">
+              <img src={institution.logo} alt={institution.logoAlt} loading="lazy" />
+            </span>
+            <span className="affiliation-meta">
+              <strong>{institution.name}</strong>
+              <small>{institution.location}</small>
+            </span>
+          </a>
         ))}
       </div>
+      <p className="affiliations-note">
+        Institutional marks identify academic connections only and do not imply sponsorship or
+        endorsement of Gottesman Software.
+      </p>
     </section>
   );
 }
@@ -3879,7 +3875,7 @@ function ScrollEnhancements({ route }) {
         [
           ".section",
           ".thesis-item",
-          ".workflow-step",
+          ".affiliation-item",
           ".evidence-standard",
           ".software-showcase",
           ".software-result-card",
@@ -3986,7 +3982,7 @@ function HomePage({ route, onNavigate }) {
       <BenchmarkHighlights />
       <HomeIntro />
       <ResearchThesis onNavigate={onNavigate} />
-      <IntegratedWorkflow onNavigate={onNavigate} />
+      <InstitutionalConnections />
     </>
   );
 }
