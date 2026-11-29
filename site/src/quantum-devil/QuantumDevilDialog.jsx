@@ -159,6 +159,10 @@ export default function QuantumDevilDialog({ open, onClose }) {
 
         <div className="qd-viewport" aria-label="Quantum Devil game canvas">
           <div className="qd-game-host" ref={gameHostRef} />
+          <div className="qd-ascent-rail" aria-hidden="true">
+            <span>Top</span>
+            <i style={{ "--qd-altitude": `${status.altitude}%` }} />
+          </div>
           {loading && <div className="qd-game-message">Preparing experiment...</div>}
           {error && <div className="qd-game-message is-error">{error}</div>}
         </div>

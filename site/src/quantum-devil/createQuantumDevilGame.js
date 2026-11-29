@@ -44,7 +44,6 @@ class QuantumDevilScene extends Phaser.Scene {
       this.createTower();
       this.createPlayer();
       this.createKeyboard();
-      this.createProgressRail();
       this.configureCamera();
       this.applyPhase(false);
       this.emitState(true);
@@ -262,7 +261,7 @@ class QuantumDevilScene extends Phaser.Scene {
     this.addPlatform(280, 2720, 220, 22, "crumble");
     this.addPlatform(520, 2580, 220);
     this.addPlatform(280, 2440, 220, 22, "crumble");
-    this.addPlatform(400, 2300, 650, 26, "checkpoint");
+    this.addPlatform(400, 2300, 430, 26, "checkpoint");
 
     this.addPhasePlatform(180, 2160, 190, 0);
     this.addPlatform(440, 2020, 190);
@@ -291,15 +290,13 @@ class QuantumDevilScene extends Phaser.Scene {
       checkpoint: 0x123c43,
       summit: 0x174f45,
     };
+    const accent = kind === "checkpoint" ? 0x35e0b8 : kind === "crumble" ? 0xff6b8a : 0x5a8099;
     const platform = this.add.rectangle(x, y, width, height, colors[kind] ?? colors.neutral, 1);
-    platform.setStrokeStyle(kind === "checkpoint" ? 2 : 1, kind === "checkpoint" ? 0x35e0b8 : 0x5a8099, 0.9);
+    platform.setStrokeStyle(kind === "checkpoint" ? 2 : 1, accent, 0.9);
     platform.setData("kind", kind);
     this.platforms.add(platform);
     platform.body.updateFromGameObject();
-
-    if (kind === "crumble") {
-      this.add.rectangle(x, y - 7, width - 20, 2, 0xff6b8a, 0.42);
-    }
+    platform.setData("wallDetail", this.addWallFacade(x, y, width, height, accent, kind));
     if (kind === "checkpoint") {
       this.add.text(x, y - 28, "CHECKPOINT", {
         color: "#35e0b8",
@@ -311,6 +308,29 @@ class QuantumDevilScene extends Phaser.Scene {
     return platform;
   }
 
+  addWallFacade(x, y, width, height, accent, kind = "neutral") {
+    const facadeDepth = kind === "checkpoint" ? 42 : 32;
+    const top = -height / 2;
+    const graphics = this.add.graphics().setPosition(x, y).setDepth(1);
+    graphics.fillStyle(kind === "checkpoint" ? 0x0d3035 : 0x102738, 0.94);
+    graphics.fillRect(-width / 2, top, width, facadeDepth);
+    graphics.fillStyle(0x050b12, 0.34);
+    graphics.fillRect(-width / 2, top + facadeDepth - 8, width, 8);
+    graphics.lineStyle(3, accent, kind === "crumble" ? 0.72 : 0.92);
+    graphics.lineBetween(-width / 2, top, width / 2, top);
+    graphics.lineStyle(1, 0x8ba2b5, 0.22);
+    graphics.lineBetween(-width / 2, top + 15, width / 2, top + 15);
+
+    const blockWidth = kind === "checkpoint" ? 72 : 58;
+    for (let offset = -width / 2 + blockWidth; offset < width / 2; offset += blockWidth) {
+      graphics.lineBetween(offset, top, offset, top + 15);
+    }
+    for (let offset = -width / 2 + blockWidth / 2; offset < width / 2; offset += blockWidth) {
+      graphics.lineBetween(offset, top + 15, offset, top + facadeDepth);
+    }
+    return graphics;
+  }
+
   addPhasePlatform(x, y, width, requiredPhase, entangled = false) {
     const color = requiredPhase === 0 ? 0x22d3ee : 0x8b5cf6;
     const platform = this.add.rectangle(x, y, width, 20, color, 0.9);
@@ -318,7 +338,9 @@ class QuantumDevilScene extends Phaser.Scene {
     platform.setData("kind", "phase");
     this.platforms.add(platform);
     platform.body.updateFromGameObject();
-    this.phasePlatforms.push({ platform, requiredPhase, color });
+    const detail = this.addWallFacade(x, y, width, 20, color, "phase");
+    platform.setData("wallDetail", detail);
+    this.phasePlatforms.push({ platform, detail, requiredPhase, color });
 
     const label = entangled ? `E${requiredPhase}` : `|${requiredPhase}>`;
     this.add.text(x, y - 25, label, {
@@ -411,21 +433,6 @@ class QuantumDevilScene extends Phaser.Scene {
     });
   }
 
-  createProgressRail() {
-    this.add.rectangle(GAME_WIDTH - 22, GAME_HEIGHT / 2, 3, GAME_HEIGHT - 84, 0x5a8099, 0.38)
-      .setScrollFactor(0)
-      .setDepth(30);
-    this.progressMarker = this.add.rectangle(GAME_WIDTH - 22, GAME_HEIGHT - 44, 10, 24, 0x22d3ee, 1)
-      .setScrollFactor(0)
-      .setDepth(31);
-    this.add.text(GAME_WIDTH - 22, 20, "TOP", {
-      color: "#8ba2b5",
-      fontFamily: "Roboto Mono, monospace",
-      fontSize: "8px",
-      resolution: 2,
-    }).setOrigin(0.5).setScrollFactor(0).setDepth(31);
-  }
-
   configureCamera() {
     this.cameras.main.setZoom(RENDER_SCALE);
     this.cameras.main.setBounds(0, 0, GAME_WIDTH, WORLD_HEIGHT);
@@ -444,25 +451,29 @@ class QuantumDevilScene extends Phaser.Scene {
 
     platform.setData("crumbling", true);
     platform.setFillStyle(0xff4f78, 0.78);
+    const wallDetail = platform.getData("wallDetail");
+    wallDetail?.setAlpha(0.72);
     this.time.delayedCall(900, () => {
       this.tweens.add({
-        targets: platform,
+        targets: wallDetail ? [platform, wallDetail] : platform,
         alpha: 0,
         y: platform.y + 28,
         duration: 230,
         onComplete: () => {
           platform.body.enable = false;
+          wallDetail?.destroy();
         },
       });
     });
   }
 
   applyPhase(flash = true) {
-    this.phasePlatforms.forEach(({ platform, requiredPhase, color }) => {
+    this.phasePlatforms.forEach(({ platform, detail, requiredPhase, color }) => {
       const active = requiredPhase === this.phase;
       platform.body.enable = active;
       platform.setFillStyle(color, active ? 0.92 : 0.1);
       platform.setStrokeStyle(active ? 3 : 1, color, active ? 1 : 0.36);
+      detail.setAlpha(active ? 0.9 : 0.14);
     });
     if (flash) {
       this.cameras.main.flash(90, this.phase ? 139 : 34, this.phase ? 92 : 211, this.phase ? 246 : 238, false);
@@ -721,9 +732,6 @@ class QuantumDevilScene extends Phaser.Scene {
     this.playerGlow.setPosition(this.player.x, this.player.y).setAlpha(grounded ? 0.1 : 0.2);
     this.updateZoneAndCheckpoint();
 
-    const progress = Phaser.Math.Clamp((START_Y - this.player.y) / (START_Y - 78), 0, 1);
-    this.progressMarker.y = GAME_HEIGHT - 44 - progress * (GAME_HEIGHT - 96);
-    this.progressMarker.setFillStyle(this.zoneIndex === 2 ? 0x35e0b8 : this.phase ? 0x8b5cf6 : 0x22d3ee, 1);
     this.emitState();
 
     this.wasGrounded = grounded;

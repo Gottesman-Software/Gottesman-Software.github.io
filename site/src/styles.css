@@ -2287,8 +2287,8 @@ h3 {
 
 .home-intro-grid {
   display: grid;
-  grid-template-columns: minmax(0, 0.88fr) minmax(380px, 1.12fr);
-  gap: clamp(32px, 7vw, 84px);
+  grid-template-columns: minmax(0, 1fr) minmax(500px, 1fr);
+  gap: clamp(40px, 5vw, 64px);
   width: min(var(--max), 100%);
   margin: 0 auto;
   align-items: center;
@@ -2296,7 +2296,13 @@ h3 {
 
 .home-intro-copy {
   display: grid;
-  gap: 22px;
+  gap: 20px;
+  max-width: 560px;
+}
+
+.home-intro-copy h2 {
+  max-width: 560px;
+  text-wrap: balance;
 }
 
 .home-intro-copy .eyebrow {
@@ -2304,6 +2310,7 @@ h3 {
 }
 
 .home-intro-copy p {
+  max-width: 540px;
   color: #334155;
   font-size: var(--type-lead);
   line-height: 1.62;
