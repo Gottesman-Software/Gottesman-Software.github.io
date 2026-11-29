@@ -1989,8 +1989,18 @@ function HomeIntro() {
               software and carefully bounded prototype workflows.
             </p>
             <button className="qd-launch-button" type="button" onClick={openGame}>
-              <span aria-hidden="true">▶</span>
-              Play Quantum Devil
+              <span className="qd-launch-mascot" aria-hidden="true">
+                <span className="qd-launch-mascot-antenna" />
+                <span className="qd-launch-mascot-head">
+                  <span className="qd-launch-mascot-eye" />
+                  <span className="qd-launch-mascot-eye" />
+                </span>
+                <span className="qd-launch-mascot-body" />
+              </span>
+              <span className="qd-launch-copy">
+                <small>Experimental game</small>
+                <strong>Play Quantum Devil</strong>
+              </span>
             </button>
           </div>
           <figure className="home-intro-visual">
