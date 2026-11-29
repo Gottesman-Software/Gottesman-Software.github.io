@@ -3286,136 +3286,14 @@ h3 {
   padding: clamp(22px, 3vw, 30px);
 }
 
-.research-agenda-card > span {
-  color: var(--cyan);
-  font-family: "Roboto Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 13px;
-  font-weight: 800;
-  letter-spacing: 0.12em;
-}
-
 .research-agenda-card h3 {
   margin-top: 42px;
   font-size: var(--type-card);
 }
 
-.research-agenda-card p {
-  margin-top: 18px;
-  color: #475569;
-  font-size: 15px;
-  line-height: 1.58;
-}
-
-.research-agenda-card ul {
-  display: grid;
-  gap: 9px;
-  margin: auto 0 0;
-  padding: 28px 0 0;
-  list-style: none;
-}
-
-.research-agenda-card li {
-  border-top: 1px solid rgba(15, 23, 42, 0.12);
-  padding-top: 9px;
-  color: #0f766e;
-  font-family: "Roboto Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 12px;
-  font-weight: 700;
-  line-height: 1.35;
-}
-
 .research-pipeline-section {
   background: #071019;
   color: var(--white);
-}
-
-.research-reference-section {
-  background: var(--paper);
-}
-
-.research-reference-track {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  width: min(var(--max), 100%);
-  margin: 0 auto;
-  border: 1px solid var(--line);
-  background: var(--white);
-}
-
-.research-reference-track article {
-  min-height: 220px;
-  border-right: 1px solid var(--line);
-  padding: 24px;
-}
-
-.research-reference-track article:last-child {
-  border-right: 0;
-}
-
-.research-reference-track span,
-.research-release-band span {
-  color: #1471a9;
-  font-family: "Roboto Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 10px;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-.research-reference-track h3 {
-  margin-top: 38px;
-  font-size: 18px;
-}
-
-.research-reference-track p {
-  margin-top: 14px;
-  color: var(--muted);
-  font-size: 13px;
-  line-height: 1.55;
-}
-
-.research-release-band {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(240px, 1.25fr);
-  width: min(var(--max), 100%);
-  margin: 18px auto 0;
-  border: 1px solid var(--line);
-  background: #071019;
-  color: var(--white);
-}
-
-.research-release-band > div {
-  display: grid;
-  align-content: center;
-  gap: 4px;
-  min-height: 104px;
-  border-right: 1px solid rgba(255, 255, 255, 0.15);
-  padding: 18px;
-}
-
-.research-release-band > div:last-child {
-  border-right: 0;
-}
-
-.research-release-band strong {
-  color: var(--white);
-  font-size: 16px;
-}
-
-.research-release-band small {
-  color: rgba(255, 255, 255, 0.58);
-  font-size: 11px;
-}
-
-.research-release-links {
-  grid-template-columns: repeat(3, auto) !important;
-  gap: 8px !important;
-}
-
-.research-release-links a {
-  color: var(--cyan);
-  font-size: 11px;
-  font-weight: 700;
 }
 
 .research-pipeline-section .section-heading h2 {
@@ -6191,18 +6069,31 @@ h3 {
   font-size: var(--type-card);
 }
 
-.research-agenda-card ul {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin: auto 0 0;
-  padding-top: 24px;
+.research-agenda-details {
+  display: grid;
+  gap: 22px;
+  margin: 24px 0 0;
 }
 
-.research-agenda-card li {
-  border: 1px solid rgba(15, 23, 42, 0.13);
-  padding: 7px 9px;
+.research-agenda-details div {
+  border-top: 1px solid rgba(15, 23, 42, 0.13);
+  padding-top: 14px;
+}
+
+.research-agenda-details dt {
+  color: #0f766e;
+  font-family: "Roboto Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.research-agenda-details dd {
+  margin: 9px 0 0;
+  color: #475569;
+  font-size: 15px;
+  line-height: 1.58;
 }
 
 .research-pipeline-step {
@@ -6441,31 +6332,6 @@ h3 {
 
   .home-published-results-list a:last-child {
     border-bottom: 0;
-  }
-
-  .research-reference-track,
-  .research-release-band {
-    grid-template-columns: 1fr;
-  }
-
-  .research-reference-track article,
-  .research-release-band > div {
-    min-height: 0;
-    border-right: 0;
-    border-bottom: 1px solid var(--line);
-  }
-
-  .research-release-band > div {
-    border-bottom-color: rgba(255, 255, 255, 0.15);
-  }
-
-  .research-reference-track article:last-child,
-  .research-release-band > div:last-child {
-    border-bottom: 0;
-  }
-
-  .research-reference-track h3 {
-    margin-top: 18px;
   }
 
   .home-benchmark-literature-heading {

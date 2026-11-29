@@ -1070,29 +1070,32 @@ const researchSpotlight = {
 
 const researchAgenda = [
   {
-    signal: "SIM",
-    title: "Model photonic circuits.",
-    body:
-      "Use SchroSIM to test circuit assumptions, runtime policy, and simulator behavior.",
-    outputs: ["circuit IR", "validation gates"],
+    signal: "SIMULATE",
+    title: "SchroSIM",
+    problem:
+      "Photonic circuit studies are often tied to simulator-specific models, making designs difficult to move, compare, and reproduce across compute backends.",
+    objective:
+      "Provide a hardware-agnostic circuit workflow that exposes assumptions, validates backend policy, and produces reproducible simulator-ready workloads.",
     image: "/assets/software/schrosim-ui-preview.gif",
     imageAlt: "Actual SchroSIM circuit simulation workspace",
   },
   {
-    signal: "QEC",
-    title: "Test decoder claims.",
-    body:
-      "Use LiDMaS+ to compare thresholds, estimators, and replayed syndrome streams.",
-    outputs: ["decoder traces", "threshold studies"],
+    signal: "DECODE",
+    title: "LiDMaS+",
+    problem:
+      "Quantum error-correction results are difficult to audit when noise models, decoder settings, seeds, and syndrome records are separated from the reported result.",
+    objective:
+      "Make decoder studies replayable and comparable by keeping configurations, provenance, warnings, and result artifacts attached to every run.",
     image: "/assets/research/decoder-dependence-spotlight.png",
     imageAlt: "First page of the published decoder-dependence study",
   },
   {
-    signal: "LAB",
-    title: "Translate evidence to control.",
-    body:
-      "Use Photon-QDrivers to carry validated workloads toward board and partner-lab checks.",
-    outputs: ["timing evidence", "claim labels"],
+    signal: "CONTROL",
+    title: "Photon-QDrivers",
+    problem:
+      "Moving a validated photonic workload into laboratory control requires different emulator, native-runtime, FPGA, and hardware-adapter interfaces.",
+    objective:
+      "Define a traceable execution boundary that carries validated workloads through software-controlled prototype tests before partner-lab hardware evaluation.",
     image: "/assets/software/photon-qdrivers-compile-run-flow.png",
     imageAlt: "Photon-QDrivers compile and run workflow",
   },
@@ -3055,10 +3058,10 @@ function ResearchProgramOverview() {
     <section className="section research-program-section flush-top">
       <div className="section-heading">
         <p className="eyebrow">Research in three views</p>
-        <h2>See the program before reading the papers.</h2>
+        <h2>Three flagship tools for three research bottlenecks.</h2>
         <p>
-          The work moves from photonic models, to decoder evidence, to controlled execution, with
-          the working interface or publication shown beside each theme.
+          Each software project addresses a distinct problem between photonic circuit intent,
+          decoder evidence, and controlled prototype execution.
         </p>
       </div>
       <div className="research-agenda-grid">
@@ -3070,12 +3073,16 @@ function ResearchProgramOverview() {
             <div className="research-agenda-card-body">
               <span>{item.signal}</span>
               <h3>{item.title}</h3>
-              <p>{item.body}</p>
-              <ul>
-                {item.outputs.map((output) => (
-                  <li key={output}>{output}</li>
-                ))}
-              </ul>
+              <dl className="research-agenda-details">
+                <div>
+                  <dt>Industrial problem</dt>
+                  <dd>{item.problem}</dd>
+                </div>
+                <div>
+                  <dt>Software objective</dt>
+                  <dd>{item.objective}</dd>
+                </div>
+              </dl>
             </div>
           </article>
         ))}
@@ -3099,50 +3106,6 @@ function ClaimEvidencePipeline() {
             <p>{item.copy}</p>
           </article>
         ))}
-      </div>
-    </section>
-  );
-}
-
-function LidmasReferenceExperiment() {
-  const steps = [
-    ["01", "Freeze input", "Use versioned fixtures or sampled public records."],
-    ["02", "Normalize", "Convert each record to the documented decoder I/O contract."],
-    ["03", "Replay", "Run MWPM, UF, BP, and neural guidance with fixed settings."],
-    ["04", "Validate", "Check parsing, decoder identity, warning paths, and correction volume."],
-    ["05", "Package", "Regenerate summaries and compare the recorded artifact hashes."],
-  ];
-
-  return (
-    <section className="section research-reference-section">
-      <div className="section-heading">
-        <div>
-          <p className="eyebrow">Reference experiment</p>
-          <h2>A published LiDMaS+ replay path that can be inspected end to end.</h2>
-        </div>
-        <p>
-          This evidence path covers simulation fixtures and sampled public records. It does not
-          claim live photonic hardware execution or full SchroSIM-to-Photon-QDrivers validation.
-        </p>
-      </div>
-      <div className="research-reference-track">
-        {steps.map(([step, title, copy]) => (
-          <article key={step}>
-            <span>{step}</span>
-            <h3>{title}</h3>
-            <p>{copy}</p>
-          </article>
-        ))}
-      </div>
-      <div className="research-release-band">
-        <div><span>Release</span><strong>LiDMaS+ v1.2.2</strong><small>15 July 2026</small></div>
-        <div><span>Runtime</span><strong>C++20 + Python</strong><small>Python 3.9+</small></div>
-        <div><span>License</span><strong>MIT</strong><small>Versioned public source</small></div>
-        <div className="research-release-links">
-          <a href="https://pypi.org/project/lidmas/" target="_blank" rel="noreferrer">PyPI ↗</a>
-          <a href="https://github.com/Gottesman-Software/lidmas_cpp/tree/v1.2.2" target="_blank" rel="noreferrer">Source tag ↗</a>
-          <a href="https://arxiv.org/abs/2604.15389" target="_blank" rel="noreferrer">Experiment paper ↗</a>
-        </div>
       </div>
     </section>
   );
@@ -4006,7 +3969,6 @@ function RoutedPage({ route, onNavigate }) {
       {route === "/research" && (
         <>
           <ResearchProgramOverview />
-          <LidmasReferenceExperiment />
           <ResearchArtifacts />
           <ClaimEvidencePipeline />
         </>
