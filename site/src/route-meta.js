@@ -16,6 +16,11 @@ export const routeMeta = {
     description:
       "Use SchroSIM Designer, LiDMaS+ Decoder Workbench, and Photon-QDrivers Console through one public research interface.",
   },
+  "/studio/schrosim": {
+    title: "SchroSIM Studio | Gottesman Studio",
+    description:
+      "Design photonic quantum circuits in the browser: drag and drop ring sources, couplers, MZIs and detectors, edit parameters, and simulate live with SchroSIM.",
+  },
   "/studio/lidmas": {
     title: "LiDMaS+ Decoder Workbench | Gottesman Studio",
     description:
