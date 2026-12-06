@@ -11,188 +11,24 @@ import {
 } from "./analytics.js";
 
 const softwareHeroCode = [
-  [{ type: "comment", text: "# software_stack.py" }],
-  [
-    { type: "keyword", text: "from" },
-    { text: " " },
-    { type: "module", text: "schrosim" },
-    { text: " " },
-    { type: "keyword", text: "import" },
-    { text: " " },
-    { type: "class", text: "PhotonicCircuit" },
-  ],
-  [
-    { type: "keyword", text: "from" },
-    { text: " " },
-    { type: "module", text: "lidmas" },
-    { text: " " },
-    { type: "keyword", text: "import" },
-    { text: " " },
-    { type: "class", text: "DecoderStudy" },
-  ],
-  [
-    { type: "keyword", text: "from" },
-    { text: " " },
-    { type: "module", text: "photon_qdrivers" },
-    { text: " " },
-    { type: "keyword", text: "import" },
-    { text: " " },
-    { type: "class", text: "PhotonDriver" },
-  ],
-  [],
-  [
-    { type: "variable", text: "circuit" },
-    { text: " = " },
-    { type: "class", text: "PhotonicCircuit" },
-    { text: "(" },
-    { type: "property", text: "modes" },
-    { text: "=" },
-    { type: "number", text: "8" },
-    { text: ", " },
-    { type: "property", text: "cutoff" },
-    { text: "=" },
-    { type: "number", text: "12" },
-    { text: ")" },
-  ],
-  [
-    { type: "variable", text: "circuit" },
-    { text: "." },
-    { type: "function", text: "squeeze" },
-    { text: "(" },
-    { type: "property", text: "mode" },
-    { text: "=" },
-    { type: "number", text: "0" },
-    { text: ", " },
-    { type: "property", text: "r" },
-    { text: "=" },
-    { type: "number", text: "0.82" },
-    { text: ")" },
-  ],
-  [
-    { type: "variable", text: "circuit" },
-    { text: "." },
-    { type: "function", text: "beamsplitter" },
-    { text: "(" },
-    { type: "number", text: "0" },
-    { text: ", " },
-    { type: "number", text: "1" },
-    { text: ", " },
-    { type: "property", text: "theta" },
-    { text: "=" },
-    { type: "number", text: "0.785" },
-    { text: ")" },
-  ],
-  [
-    { type: "variable", text: "circuit" },
-    { text: "." },
-    { type: "function", text: "measure_homodyne" },
-    { text: "(" },
-    { type: "property", text: "mode" },
-    { text: "=" },
-    { type: "number", text: "1" },
-    { text: ", " },
-    { type: "property", text: "quadrature" },
-    { text: "=" },
-    { type: "string", text: '"x"' },
-    { text: ")" },
-  ],
-  [],
-  [
-    { type: "variable", text: "study" },
-    { text: " = " },
-    { type: "class", text: "DecoderStudy" },
-    { text: "(" },
-    { type: "property", text: "code" },
-    { text: "=" },
-    { type: "string", text: '"gkp_surface"' },
-    { text: ", " },
-    { type: "property", text: "distances" },
-    { text: "=[" },
-    { type: "number", text: "3" },
-    { text: ", " },
-    { type: "number", text: "5" },
-    { text: ", " },
-    { type: "number", text: "7" },
-    { text: "])" },
-  ],
-  [
-    { type: "variable", text: "study" },
-    { text: "." },
-    { type: "function", text: "attach_circuit" },
-    { text: "(" },
-    { type: "variable", text: "circuit" },
-    { text: ")" },
-  ],
-  [
-    { type: "variable", text: "study" },
-    { text: "." },
-    { type: "function", text: "set_noise" },
-    { text: "(" },
-    { type: "property", text: "loss" },
-    { text: "=" },
-    { type: "number", text: "0.015" },
-    { text: ", " },
-    { type: "property", text: "sigma" },
-    { text: "=" },
-    { type: "number", text: "0.32" },
-    { text: ")" },
-  ],
-  [],
-  [
-    { type: "variable", text: "driver" },
-    { text: " = " },
-    { type: "class", text: "PhotonDriver" },
-    { text: "." },
-    { type: "function", text: "load_backend" },
-    { text: "(" },
-    { type: "string", text: '"emulator"' },
-    { text: ")" },
-  ],
-  [
-    { type: "variable", text: "job" },
-    { text: " = " },
-    { type: "variable", text: "driver" },
-    { text: "." },
-    { type: "function", text: "compile" },
-    { text: "(" },
-    { type: "variable", text: "circuit" },
-    { text: "." },
-    { type: "function", text: "to_ir" },
-    { text: "())" },
-  ],
-  [
-    { type: "variable", text: "result" },
-    { text: " = " },
-    { type: "variable", text: "driver" },
-    { text: "." },
-    { type: "function", text: "run" },
-    { text: "(" },
-    { type: "variable", text: "job" },
-    { text: ", " },
-    { type: "property", text: "shots" },
-    { text: "=" },
-    { type: "number", text: "2048" },
-    { text: ")" },
-  ],
-  [],
-  [
-    { type: "variable", text: "study" },
-    { text: "." },
-    { type: "function", text: "replay" },
-    { text: "(" },
-    { type: "variable", text: "result" },
-    { text: "." },
-    { type: "property", text: "counts" },
-    { text: ", " },
-    { type: "property", text: "decoder" },
-    { text: "=" },
-    { type: "string", text: '"mwpm"' },
-    { text: ", " },
-    { type: "property", text: "seed" },
-    { text: "=" },
-    { type: "number", text: "42" },
-    { text: ")" },
-  ],
+  [{ type: "comment", text: "# quickstart.py" }],
+  [{ type: "keyword", text: "from" }, { text: " " }, { type: "module", text: "photonic_driver" }, { text: " " }, { type: "keyword", text: "import" }, { text: " " }, { type: "class", text: "Driver" }],
+  [{ text: "" }],
+  [{ text: "circuit = {" }],
+  [{ text: "    " }, { type: "string", text: "\"type\"" }, { text: ": " }, { type: "string", text: "\"photonic_circuit\"" }, { text: "," }],
+  [{ text: "    " }, { type: "string", text: "\"modes\"" }, { text: ": 4," }],
+  [{ text: "    " }, { type: "string", text: "\"operations\"" }, { text: ": [" }],
+  [{ text: "        {" }, { type: "string", text: "\"gate\"" }, { text: ": " }, { type: "string", text: "\"BS\"" }, { text: ", " }, { type: "string", text: "\"modes\"" }, { text: ": [0, 1]}," }],
+  [{ text: "        {" }, { type: "string", text: "\"gate\"" }, { text: ": " }, { type: "string", text: "\"PS\"" }, { text: ", " }, { type: "string", text: "\"mode\"" }, { text: ": 0, " }, { type: "string", text: "\"theta\"" }, { text: ": 0.5}," }],
+  [{ text: "        {" }, { type: "string", text: "\"measure\"" }, { text: ": " }, { type: "string", text: "\"photon_counting\"" }, { text: ", " }, { type: "string", text: "\"modes\"" }, { text: ": [0, 1, 2, 3]}," }],
+  [{ text: "    ]," }],
+  [{ text: "    " }, { type: "string", text: "\"shots\"" }, { text: ": 1000," }],
+  [{ text: "}" }],
+  [{ text: "" }],
+  [{ text: "driver = Driver.load(" }, { type: "string", text: "\"mock\"" }, { text: ")" }],
+  [{ text: "job = driver.compile(circuit)" }],
+  [{ text: "result = driver.run(job)" }],
+  [{ text: "print(result)" }],
 ];
 
 const studioHeroCode = [
@@ -428,7 +264,7 @@ const softwareShowcases = [
   {
     name: "SchroSIM",
     eyebrow: "Design and simulation",
-    logo: "/assets/software/schrosim-logo.png",
+    logo: "/assets/software/schrosim-logo.webp",
     media: "/assets/software/schrosim-ui-preview.gif",
     mediaAlt: "SchroSIM public UI preview from the project README",
     mediaCaption: "Actual SchroSIM circuit workspace from the public project interface.",
@@ -446,13 +282,17 @@ const softwareShowcases = [
       label: "Gottesman-Software/SchroSIM",
       url: "https://github.com/Gottesman-Software/SchroSIM",
     },
-    languages: [{ name: "Swift", color: "#f05138" }],
+    languages: [
+      { name: "Swift", color: "#f05138" },
+      { name: "Rust", color: "#dea584" },
+      { name: "Python", color: "#3572a5" },
+    ],
   },
   {
     name: "LiDMaS+",
     eyebrow: "Fault-tolerance and decoding",
-    logo: "/assets/software/lidmas-logo.png",
-    media: "/assets/software/lidmas-ui-active-development.png",
+    logo: "/assets/software/lidmas-logo.webp",
+    media: "/assets/software/lidmas-ui-active-development.webp",
     mediaAlt: "LiDMaS+ UI preview from the project README",
     mediaCaption: "Actual LiDMaS+ control-plane preview; the full interface remains in active development.",
     role: "Reproducible quantum error-correction simulation, decoder benchmarking, and hardware-to-decoder replay.",
@@ -477,7 +317,7 @@ const softwareShowcases = [
   {
     name: "Photon-QDrivers",
     eyebrow: "Lab and hardware control",
-    logo: "/assets/software/photon-qdrivers-logo.png",
+    logo: "/assets/software/photon-qdrivers-logo.webp",
     media: "/assets/software/photon-qdrivers-compile-run-flow.png",
     mediaAlt: "Photon-QDrivers compile and run sequence from the public project documentation",
     mediaCaption: "Actual compile-and-run sequence documented in the Photon-QDrivers repository.",
@@ -526,7 +366,7 @@ const studioSurfaces = [
     icon: "Ld",
     eyebrow: "Decoder replay and benchmark evidence",
     status: "Online workbench",
-    image: "/assets/software/lidmas-ui-active-development.png",
+    image: "/assets/software/lidmas-ui-active-development.webp",
     imageAlt: "LiDMaS+ UI preview",
     copy:
       "Run decoder examples in the browser, inspect the settings behind each result, and compare replayable benchmark evidence without installing the full toolkit.",
@@ -906,7 +746,7 @@ const researchThesisItems = [
   {
     signal: "drive",
     name: "Photon-QDrivers",
-    path: "/lab",
+    path: "/software",
     image: "/assets/home/photon-qdrivers-control.webp",
     imageAlt:
       "Illustrative prototype control board connected to fiber and measurement hardware on an optical bench",
@@ -990,18 +830,6 @@ const quantumResearchThemes = [
     tags: ["GKP digitization", "surface code", "thresholds", "parallel sampling"],
   },
   {
-    theme: "Published Decoder Study",
-    signal: "DEC",
-    title:
-      "Decoder Dependence in Surface-Code Threshold Estimation Under Digitized Hybrid Continuous-Variable and Discrete Noise",
-    authors: "Dennis Delali Kwesi Wayo, Chinonso Onah, Leonardo Goliatt, Sven Groppe",
-    venue: "Fortschritte der Physik 74(6), e70124, 2026",
-    href: "https://onlinelibrary.wiley.com/doi/full/10.1002/prop.70124",
-    summary:
-      "Compares decoder backends and estimator behavior inside one LiDMaS+ workflow, showing that fallback diagnostics, estimator resolution, and neural guidance change auditable threshold claims.",
-    tags: ["LiDMaS+", "decoder comparison", "hybrid CV-discrete", "Fortschritte der Physik"],
-  },
-  {
     theme: "Ultrafast Quantum Photonics",
     signal: "NLSE",
     title:
@@ -1063,7 +891,7 @@ const researchSpotlight = {
   signal: "DEC",
   title: "Decoder Dependence in Surface-Code Threshold Estimation Under Digitized Hybrid Continuous-Variable and Discrete Noise",
   authors: "Dennis Delali Kwesi Wayo, Chinonso Onah, Leonardo Goliatt, Sven Groppe",
-  image: "/assets/research/decoder-dependence-spotlight.png",
+  image: "/assets/research/decoder-dependence-spotlight.webp",
   imageAlt:
     "First page preview of the Fortschritte der Physik article on decoder dependence in surface-code threshold estimation.",
   href: "https://onlinelibrary.wiley.com/doi/full/10.1002/prop.70124",
@@ -1091,7 +919,7 @@ const researchAgenda = [
       "Quantum error-correction results are difficult to audit when noise models, decoder settings, seeds, and syndrome records are separated from the reported result.",
     objective:
       "Make decoder studies replayable and comparable by keeping configurations, provenance, warnings, and result artifacts attached to every run.",
-    image: "/assets/research/decoder-dependence-spotlight.png",
+    image: "/assets/research/decoder-dependence-spotlight.webp",
     imageAlt: "First page of the published decoder-dependence study",
   },
   {
@@ -1637,14 +1465,14 @@ const countryFundingMap = [
       { name: "FAPESP", kind: "state research foundation", href: "https://fapesp.br/en" },
       { name: "CNPq", kind: "federal research council", href: "https://www.gov.br/cnpq" },
       { name: "CAPES", kind: "graduate education", href: "https://www.gov.br/capes" },
-      { name: "FINEP", kind: "innovation finance", href: "https://www.gov.br/finep" },
+      { name: "FINEP", kind: "innovation finance", href: "https://www.finep.gov.br/" },
     ],
   },
   {
     country: "Germany",
     fit: "Quantum technology programs, DFG research grants, fellowships, and university-lab mobility.",
     routes: [
-      { name: "BMBF Quantum Technologies", kind: "national program", href: "https://www.quantentechnologien.de/" },
+      { name: "BMBF Quantum Technologies", kind: "national program", href: "https://www.bmftr.bund.de/EN/Research/EmergingTechnologies/QuantumTechnologies/quantumtechnologies_node.html" },
       { name: "DFG", kind: "research funding", href: "https://www.dfg.de/en" },
       { name: "DAAD", kind: "mobility and exchange", href: "https://www.daad.de/en/" },
       { name: "Alexander von Humboldt Foundation", kind: "research fellowships", href: "https://www.humboldt-foundation.de/en/" },
@@ -1705,9 +1533,9 @@ const countryFundingMap = [
     fit: "ICT R&D, national research grants, quantum technology policy, and industry-academic translation.",
     routes: [
       { name: "MSIT", kind: "science and ICT ministry", href: "https://www.msit.go.kr/eng/" },
-      { name: "NRF Korea", kind: "research foundation", href: "https://www.nrf.re.kr/eng/" },
+      { name: "NRF Korea", kind: "research foundation", href: "https://www.nrf.re.kr/" },
       { name: "IITP", kind: "ICT R&D", href: "https://www.iitp.kr/eng/" },
-      { name: "KIAT", kind: "industrial technology", href: "https://www.kiat.or.kr/eng/" },
+      { name: "KIAT", kind: "industrial technology", href: "https://www.kiat.or.kr/" },
     ],
   },
 ];
@@ -1740,6 +1568,29 @@ const validRoutePaths = new Set([
 ]);
 const routeAliases = new Map([["/funders", "/support"]]);
 let activeSpringScrollFrame = 0;
+
+function isUnknownPath() {
+  const pathname = window.location.pathname.replace(/\/+$/, "") || "/";
+  return !validRoutePaths.has(routeAliases.get(pathname) || pathname);
+}
+
+function NotFoundNotice({ onDismiss }) {
+  return (
+    <section className="not-found-notice" role="status">
+      <div>
+        <p className="mono-label">404 · page not found</p>
+        <h2>That address does not exist on this site.</h2>
+        <p>
+          The link may be out of date. The home page is shown below, or use the navigation above
+          to find software, research, and contact details.
+        </p>
+      </div>
+      <button type="button" onClick={onDismiss}>
+        Dismiss
+      </button>
+    </section>
+  );
+}
 
 function currentRoute() {
   const pathname = window.location.pathname.replace(/\/+$/, "") || "/";
@@ -2046,18 +1897,45 @@ const benchmarkLiterature = [
   },
 ];
 
+const benchmarkPublishedResults = [
+  {
+    field: "Hybrid CV-discrete sweep",
+    source: "Median threshold crossing",
+    reference: "Peer reviewed · Fortschritte der Physik, 2026",
+    figure: "0.0531",
+    figureLabel: "threshold",
+    href: "https://doi.org/10.1002/prop.70124",
+  },
+  {
+    field: "Pauli / native GKP sampling",
+    source: "Threaded sampling speedup",
+    reference: "Preprint · arXiv:2603.25757",
+    figure: "1.34× / 1.94×",
+    figureLabel: "",
+    href: "https://arxiv.org/abs/2603.25757",
+  },
+  {
+    field: "Hardware-to-decoder replay",
+    source: "Parsed response agreement",
+    reference: "Preprint · arXiv:2604.15389",
+    figure: "4,108 / 4,108",
+    figureLabel: "",
+    href: "https://arxiv.org/abs/2604.15389",
+  },
+];
+
 function BenchmarkPulse() {
   return (
     <a className="home-benchmark-pulse" href="/benchmarks/" aria-label="Open the Benchmark Observatory">
       <span className="home-benchmark-pulse-label">Observatory snapshot</span>
       <span className="home-benchmark-pulse-metric is-primary">
-        <strong>{benchmarkSummary.publishedResults}</strong> published studies
+        <strong>{benchmarkSummary.publishedResults}</strong> published results
       </span>
       <span className="home-benchmark-pulse-metric">
         <strong>{benchmarkSummary.peerReviewedResults}</strong> peer reviewed
       </span>
-      <span className="home-benchmark-pulse-metric is-caution">
-        <strong>{benchmarkSummary.verifiedResults}</strong> verified results
+      <span className="home-benchmark-pulse-metric">
+        <strong>{benchmarkSummary.researchStreams}</strong> runnable suites
       </span>
       <span className="home-benchmark-pulse-action">View live register ↗</span>
     </a>
@@ -2079,9 +1957,34 @@ function BenchmarkHighlights() {
         </a>
       </div>
 
+      <div className="home-benchmark-literature home-benchmark-own">
+        <div className="home-benchmark-literature-heading">
+          <span>LiDMaS+ published results</span>
+        </div>
+        <div className="home-benchmark-literature-list">
+          {benchmarkPublishedResults.map((item) => (
+            <a
+              className="home-benchmark-reference"
+              href={item.href}
+              key={item.field}
+              target="_blank"
+              rel="noreferrer"
+            >
+              <span>{item.field}</span>
+              <div className="home-benchmark-reference-figure">
+                <b>{item.figure}</b>
+                <em>{item.figureLabel}</em>
+              </div>
+              <strong>{item.source}</strong>
+              <small>{item.reference}</small>
+            </a>
+          ))}
+        </div>
+      </div>
+
       <div className="home-benchmark-literature">
         <div className="home-benchmark-literature-heading">
-          <span>Literature evidence</span>
+          <span>Literature baselines (other groups)</span>
         </div>
         <div className="home-benchmark-literature-list">
           {benchmarkLiterature.map((item) => (
@@ -2216,7 +2119,7 @@ function PageHero({ page }) {
               <span className="code-window-control minimize" />
               <span className="code-window-control zoom" />
             </span>
-            <span>software_stack.py</span>
+            <span>quickstart.py</span>
           </div>
           <pre>
             {page.heroCode.map((line, lineIndex) => (
@@ -2475,6 +2378,8 @@ function StudioRailLink({ item, onNavigate, route }) {
   const isExternal = item.href.startsWith("http");
   const isMail = item.href.startsWith("mailto:");
   const isInternalRoute = item.href.startsWith("/") && validRoutePaths.has(item.href);
+  const isSectionAnchor = item.href.startsWith("#");
+  const href = isSectionAnchor && route !== "/studio" ? `/studio/${item.href}` : item.href;
 
   if (isInternalRoute) {
     return (
@@ -2494,7 +2399,7 @@ function StudioRailLink({ item, onNavigate, route }) {
   return (
     <a
       className="studio-rail-link"
-      href={item.href}
+      href={href}
       target={isExternal ? "_blank" : undefined}
       rel={isExternal ? "noreferrer" : undefined}
       aria-label={item.label}
@@ -3103,7 +3008,7 @@ function ResearchProgramOverview() {
               <h3>{item.title}</h3>
               <dl className="research-agenda-details">
                 <div>
-                  <dt>Industrial problem</dt>
+                  <dt>Research problem</dt>
                   <dd>{item.problem}</dd>
                 </div>
                 <div>
@@ -3296,6 +3201,7 @@ function ResearchArtifacts({ standalone = false }) {
               <p className="research-theme-index">{String(index + 1).padStart(2, "0")}</p>
               <p className="eyebrow">{item.theme}</p>
               <h3>{item.title}</h3>
+              <p className="research-authors">{item.authors}</p>
               <p className="research-venue">{item.venue}</p>
               <div className="research-tags">
                 {item.tags.slice(0, 2).map((tag) => (
@@ -3519,6 +3425,19 @@ function SupportPage() {
         </div>
       </section>
 
+      <section className="funder-band">
+        <div>
+          <p className="mono-label">support boundary</p>
+          <h2>The funding map is a proposal guide, not a list of current sponsors.</h2>
+          <p>
+            Listed agencies and programs are candidate alignment pathways for research support,
+            collaboration, fellowships, and proposal development. Gottesman Software Research
+            Group does not claim funding, endorsement, or eligibility unless explicitly stated in
+            a confirmed award or signed collaboration.
+          </p>
+        </div>
+      </section>
+
       <section className="section country-funding-section">
         <div className="section-heading">
           <p className="eyebrow cyan">International Funding Map</p>
@@ -3564,18 +3483,6 @@ function SupportPage() {
         </div>
       </section>
 
-      <section className="funder-band">
-        <div>
-          <p className="mono-label">support boundary</p>
-          <h2>The funding map is a proposal guide, not a list of current sponsors.</h2>
-          <p>
-            Listed agencies and programs are candidate alignment pathways for research support,
-            collaboration, fellowships, and proposal development. Gottesman Software Research
-            Group does not claim funding, endorsement, or eligibility unless explicitly stated in
-            a confirmed award or signed collaboration.
-          </p>
-        </div>
-      </section>
     </>
   );
 }
@@ -3602,6 +3509,12 @@ function Contact() {
               rel="noreferrer"
             >
               Explore GitHub
+            </a>
+            <a
+              className="contact-link"
+              href="mailto:dwayo3@gatech.edu?subject=Gottesman%20Software%20collaboration"
+            >
+              Email the research group
             </a>
           </div>
         </div>
@@ -4009,12 +3922,28 @@ function RoutedPage({ route, onNavigate }) {
 
 export default function App() {
   const [route, setRoute] = React.useState(currentRoute);
+  const [notFound, setNotFound] = React.useState(isUnknownPath);
   const isStudioRoute = route === "/studio" || route.startsWith("/studio/");
 
   React.useEffect(() => {
     updateDocumentMetadata(route);
     trackRouteView(route);
   }, [route]);
+
+  React.useEffect(() => {
+    const hash = window.location.hash;
+    if (!hash || hash.length < 2) return undefined;
+    const timer = window.setTimeout(() => {
+      let target = null;
+      try {
+        target = document.querySelector(hash);
+      } catch {
+        target = null;
+      }
+      if (target) target.scrollIntoView({ block: "start" });
+    }, 120);
+    return () => window.clearTimeout(timer);
+  }, []);
 
   React.useEffect(() => {
     function handlePopState() {
@@ -4052,6 +3981,7 @@ export default function App() {
 
   const navigate = React.useCallback((to) => {
     const nextRoute = validRoutePaths.has(to) ? to : "/";
+    setNotFound(false);
     trackEvent("site_navigation", {
       destination: nextRoute,
     });
@@ -4069,6 +3999,7 @@ export default function App() {
       {!isStudioRoute && <a className="skip-link" href="#main-content">Skip to main content</a>}
       {!isStudioRoute && <Header route={route} onNavigate={navigate} />}
       <main id="main-content" tabIndex="-1">
+        {notFound && <NotFoundNotice onDismiss={() => setNotFound(false)} />}
         <RoutedPage route={route} onNavigate={navigate} />
       </main>
       {!isStudioRoute && <Footer route={route} onNavigate={navigate} />}
