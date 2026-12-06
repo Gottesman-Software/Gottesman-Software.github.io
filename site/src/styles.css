@@ -1,4 +1,20 @@
-@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Roboto+Mono:wght@400;500;600&display=swap");
+/* Self-hosted variable fonts (latin subset). Licences are alongside this file. */
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("/assets/fonts/inter-latin-wght-normal.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Roboto Mono";
+  font-style: normal;
+  font-weight: 100 700;
+  font-display: swap;
+  src: url("/assets/fonts/roboto-mono-latin-wght-normal.woff2") format("woff2");
+}
+
 
 :root {
   --black: #05070b;
@@ -2209,6 +2225,23 @@ h3 {
 .home-benchmark-literature-list {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.home-benchmark-own {
+  margin-bottom: 14px;
+}
+
+@media (min-width: 801px) {
+  .home-benchmark-own .home-benchmark-literature-list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.research-theme-card .research-authors {
+  margin-top: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.45;
 }
 
 .home-benchmark-reference {
@@ -6393,4 +6426,42 @@ h3 {
     width: 3px;
     height: auto;
   }
+}
+
+.not-found-notice {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid #fcd34d;
+  background: #fffbeb;
+  padding: 24px clamp(20px, 9vw, 130px);
+  color: #0f172a;
+}
+
+.not-found-notice h2 {
+  margin: 6px 0 8px;
+  font-size: 24px;
+  line-height: 1.2;
+}
+
+.not-found-notice p:not(.mono-label) {
+  max-width: 720px;
+  margin: 0;
+  color: #475569;
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+.not-found-notice button {
+  min-height: 44px;
+  border: 1px solid #0f172a;
+  background: transparent;
+  padding: 0 18px;
+  color: #0f172a;
+  cursor: pointer;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
 }

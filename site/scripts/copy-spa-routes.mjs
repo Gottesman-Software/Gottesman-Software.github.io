@@ -34,6 +34,11 @@ function renderRoute(route) {
     .replace(/<title>.*?<\/title>/i, `<title>${meta.title}</title>`)
     .replace(/<link\s+rel=["']canonical["'][^>]*>/i, `<link rel="canonical" href="${url}">`);
 
+  // The hero image is only used on the home page; do not preload it elsewhere.
+  if (route !== "/") {
+    html = html.replace(/\s*<link\s+rel=["']preload["'][^>]*hero-photonic-lab[^>]*>/i, "");
+  }
+
   html = replaceMeta(html, "name", "description", meta.description);
   html = replaceMeta(html, "property", "og:title", meta.title);
   html = replaceMeta(html, "property", "og:description", meta.description);
@@ -50,4 +55,7 @@ for (const route of routes) {
   writeFileSync(target, renderRoute(route));
 }
 
-writeFileSync(join("dist", "404.html"), renderRoute("/"));
+writeFileSync(
+  join("dist", "404.html"),
+  replaceMeta(renderRoute("/"), "name", "robots", "noindex"),
+);
