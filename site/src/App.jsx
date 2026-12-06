@@ -338,6 +338,8 @@ const navItems = [{ label: "Home", path: "/" }, ...pageItems];
 const enableLidmasLiveRoute =
   import.meta.env.VITE_ENABLE_LIDMAS_LIVE_ROUTE === "1" ||
   import.meta.env.VITE_ENABLE_LIDMAS_LIVE_ROUTE === "true";
+const schrosimStudioUrl =
+  import.meta.env.VITE_SCHROSIM_STUDIO_URL || "https://gottesman-software.github.io/SchroSIM/studio/";
 const lidmasLiveOrigin = import.meta.env.VITE_LIDMAS_LIVE_ORIGIN || "http://127.0.0.1:5173";
 const lidmasLiveDefaultRoute =
   import.meta.env.VITE_LIDMAS_LIVE_DEFAULT_ROUTE ||
@@ -503,23 +505,25 @@ const softwareShowcases = [
 const studioSurfaces = [
   {
     name: "SchroSIM Designer",
+    icon: "Sc",
     eyebrow: "Circuit design and simulation",
-    status: "Public preview",
+    status: "Online workbench",
     image: "/assets/software/schrosim-ui-preview.gif",
     imageAlt: "Animated SchroSIM Studio desktop interface preview",
     copy:
-      "Explore the SchroSIM design workflow for continuous-variable photonic circuits, including circuit structure, simulation assumptions, validation checks, and export-ready study records.",
+      "Build continuous-variable photonic circuits in the browser: drag ring sources, couplers, MZIs, filters and SNSPDs onto the workspace, edit their parameters, and see the simulation update as you edit.",
     points: [
-      "Inspect continuous-variable circuit studies",
-      "Review simulation assumptions and validation limits",
-      "Export circuit studies into layout, decoder, and lab-prototype packages",
+      "Drag and drop photonic components and Gaussian gates, with live simulation",
+      "Inspect validation, detector click statistics, covariance and Monte Carlo spread",
+      "Export SchroSIM IR and desktop-compatible circuit snapshots",
     ],
-    primaryHref: "https://gottesman-software.github.io/SchroSIM/14-schrosim-studio/",
-    primaryLabel: "Open SchroSIM guide",
+    primaryPath: "/studio/schrosim",
+    primaryLabel: "Open SchroSIM Studio",
     repoHref: "https://github.com/Gottesman-Software/SchroSIM",
   },
   {
     name: "LiDMaS+ Decoder Workbench",
+    icon: "Ld",
     eyebrow: "Decoder replay and benchmark evidence",
     status: "Online workbench",
     image: "/assets/software/lidmas-ui-active-development.png",
@@ -537,6 +541,7 @@ const studioSurfaces = [
   },
   {
     name: "Photon-QDrivers Console",
+    icon: "Qd",
     eyebrow: "Simulator and loopback execution",
     status: "Coming soon",
     image: "/assets/software/photon-qdrivers-execution-animation.svg",
@@ -598,7 +603,7 @@ const studioRailItems = [
   {
     label: "SchroSIM",
     icon: "Sc",
-    href: "https://gottesman-software.github.io/SchroSIM/14-schrosim-studio/",
+    href: "/studio/schrosim",
   },
   {
     label: "LiDMaS+",
@@ -1729,6 +1734,7 @@ const supportCollaborationModels = [
 const routePaths = new Set(navItems.map((item) => item.path));
 const validRoutePaths = new Set([
   ...routePaths,
+  "/studio/schrosim",
   "/studio/lidmas",
   ...(enableLidmasLiveRoute ? ["/studio/lidmas-live"] : []),
 ]);
@@ -2503,6 +2509,7 @@ function StudioRailLink({ item, onNavigate, route }) {
 function StudioPage({ onNavigate, route }) {
   const isLidmasWorkbench = route === "/studio/lidmas";
   const isLidmasLiveWorkbench = route === "/studio/lidmas-live";
+  const isSchrosimWorkbench = route === "/studio/schrosim";
 
   return (
     <div className="studio-platform">
@@ -2526,7 +2533,9 @@ function StudioPage({ onNavigate, route }) {
       </header>
 
       <div className="studio-platform-main">
-        {isLidmasWorkbench || isLidmasLiveWorkbench ? (
+        {isSchrosimWorkbench ? (
+          <StudioSchrosimWorkbench />
+        ) : isLidmasWorkbench || isLidmasLiveWorkbench ? (
           <StudioEmbeddedWorkbench mode={isLidmasLiveWorkbench ? "live" : "public"} />
         ) : (
           <>
@@ -2551,14 +2560,14 @@ function StudioPage({ onNavigate, route }) {
             </p>
           </div>
           <div className="studio-platform-card-grid">
-            {studioSurfaces.map((surface, index) => (
+            {studioSurfaces.map((surface) => (
               <article
                 className={`studio-platform-card${surface.name.includes("QDrivers") ? " is-coming-soon" : ""}`}
                 id={surface.name.includes("QDrivers") ? "qdrivers-coming-soon" : undefined}
                 key={surface.name}
               >
                 <div className="studio-platform-card-head">
-                  <span>{studioRailItems[index]?.icon || "GS"}</span>
+                  <span>{surface.icon || "GS"}</span>
                   <p>{surface.eyebrow}</p>
                 </div>
                 <h3>{surface.name}</h3>
@@ -2629,6 +2638,21 @@ function StudioPage({ onNavigate, route }) {
 function appendQueryParam(route, key, value) {
   const separator = route.includes("?") ? "&" : "?";
   return `${route}${separator}${key}=${encodeURIComponent(value)}`;
+}
+
+function StudioSchrosimWorkbench() {
+  return (
+    <section className="studio-app-route">
+      <div className="studio-app-frame-shell">
+        <iframe
+          className="studio-app-frame"
+          src={schrosimStudioUrl}
+          title="SchroSIM Studio"
+          allow="clipboard-write"
+        />
+      </div>
+    </section>
+  );
 }
 
 function StudioEmbeddedWorkbench({ mode = "public" }) {
