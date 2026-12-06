@@ -2641,12 +2641,16 @@ function appendQueryParam(route, key, value) {
 }
 
 function StudioSchrosimWorkbench() {
+  // GitHub Pages lets browsers cache the Studio's index.html for 10 minutes, and reloading this page
+  // does not reload the frame. A per-visit query makes the frame fetch the current index.html; its
+  // scripts and styles have hashed names, so they still come from cache when unchanged.
+  const [src] = React.useState(() => appendQueryParam(schrosimStudioUrl, "v", Date.now().toString(36)));
   return (
     <section className="studio-app-route">
       <div className="studio-app-frame-shell">
         <iframe
           className="studio-app-frame"
-          src={schrosimStudioUrl}
+          src={src}
           title="SchroSIM Studio"
           allow="clipboard-write"
         />
