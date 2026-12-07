@@ -7467,3 +7467,164 @@ h3 {
     transition: none;
   }
 }
+
+/* Research page: funding map with country tabs */
+.funding-map-section {
+  background:
+    radial-gradient(circle at 88% 0%, rgba(34, 211, 238, 0.12), transparent 36%),
+    #060b12;
+  padding: clamp(64px, 8vw, 104px) clamp(20px, 5vw, 64px);
+  color: var(--white);
+  scroll-margin-top: 80px;
+}
+
+.funding-map-head,
+.funding-map-panel {
+  width: min(var(--max), 100%);
+  margin: 0 auto;
+}
+
+.funding-map-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr);
+  gap: clamp(20px, 5vw, 64px);
+  align-items: end;
+}
+
+.funding-map-head h2 {
+  margin-top: 14px;
+  color: var(--white);
+  font-size: var(--type-section);
+}
+
+.funding-map-head > p {
+  margin: 0;
+  border-left: 3px solid var(--cyan);
+  padding-left: 16px;
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+.funding-map-panel {
+  margin-top: clamp(28px, 4vw, 44px);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.035);
+}
+
+.funding-map-tabs {
+  display: flex;
+  overflow-x: auto;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+  scrollbar-width: none;
+}
+
+.funding-map-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.funding-map-tab {
+  flex: 1 0 auto;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  background: transparent;
+  padding: 16px 18px 13px;
+  color: rgba(255, 255, 255, 0.62);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.funding-map-tab:hover,
+.funding-map-tab:focus-visible {
+  color: var(--white);
+}
+
+.funding-map-tab.is-active {
+  border-bottom-color: var(--cyan);
+  background: rgba(34, 211, 238, 0.08);
+  color: var(--white);
+}
+
+.funding-map-body {
+  padding: clamp(22px, 3vw, 34px);
+}
+
+.funding-map-fit {
+  max-width: 760px;
+  margin: 0;
+  color: rgba(255, 255, 255, 0.8);
+  font-size: var(--type-lead);
+  line-height: 1.5;
+}
+
+.funding-map-routes {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.funding-map-routes a {
+  position: relative;
+  display: grid;
+  gap: 10px;
+  align-content: start;
+  min-height: 112px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.04);
+  padding: 16px 40px 16px 16px;
+  text-decoration: none;
+}
+
+.funding-map-routes a:hover,
+.funding-map-routes a:focus-visible {
+  border-color: var(--cyan);
+  background: rgba(34, 211, 238, 0.1);
+}
+
+.funding-map-routes small {
+  color: var(--cyan);
+  font-family: "Roboto Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.funding-map-routes span {
+  color: var(--white);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.funding-map-routes em {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  color: rgba(255, 255, 255, 0.5);
+  font-style: normal;
+}
+
+@media (max-width: 980px) {
+  .funding-map-head {
+    grid-template-columns: 1fr;
+  }
+
+  .funding-map-routes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .funding-map-routes {
+    grid-template-columns: 1fr;
+  }
+
+  .funding-map-routes a {
+    min-height: 0;
+  }
+}

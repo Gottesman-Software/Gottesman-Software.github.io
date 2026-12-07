@@ -152,16 +152,6 @@ const pageItems = [
     copy:
       "One founder and two academic advisers, working across systems architecture, quantum artificial intelligence, and quantum machine learning.",
   },
-  {
-    label: "Support",
-    path: "/support",
-    eyebrow: "Support",
-    title: "Support and Collaboration",
-    copy:
-      "This page outlines support paths for grant-making programs, strategic collaborators, and institutions that prioritize reproducible technical progress.",
-    heroImage: "/assets/headers/funders-original-funding.png",
-    heroPosition: "center",
-  },
 ];
 
 const navItems = [{ label: "Home", path: "/" }, ...pageItems];
@@ -226,7 +216,7 @@ const footerLinkGroups = [
     links: [
       { label: "Research and publications", path: "/research" },
       { label: "Team and roles", path: "/team" },
-      { label: "Support and funding", path: "/support" },
+      { label: "Funding map", href: "/research#funding" },
       { label: "Contact", href: "#contact" },
     ],
   },
@@ -1224,29 +1214,6 @@ const openResearchRoles = [
   },
 ];
 
-const funderTracks = [
-  {
-    title: "SchroSIM validation package",
-    body:
-      "Support cross-runtime validation, benchmark baselines, documentation, and reproducible photonic-circuit examples.",
-  },
-  {
-    title: "LiDMaS+ decoder evidence package",
-    body:
-      "Support threshold sweeps, hardware-to-decoder replay, paper-run automation, and auditable QEC artifacts.",
-  },
-  {
-    title: "Photon-QDrivers bench package",
-    body:
-      "Support Red Pitaya loopback validation, FPGA mailbox contracts, detector-emulator studies, and timing evidence.",
-  },
-  {
-    title: "Training and mobility package",
-    body:
-      "Support postdoctoral, graduate, undergraduate, visiting-student, and research-software fellowship pathways.",
-  },
-];
-
 const countryFundingMap = [
   {
     country: "USA",
@@ -1340,25 +1307,6 @@ const countryFundingMap = [
   },
 ];
 
-const supportCollaborationModels = [
-  {
-    title: "Co-write a proposal",
-    body: "Build a grant plan around one software package, a validation artifact, and a publishable milestone.",
-  },
-  {
-    title: "Host a visiting researcher",
-    body: "Create a defined research module for a postdoc, graduate student, undergraduate, or research software fellow.",
-  },
-  {
-    title: "Sponsor a benchmark release",
-    body: "Support reproducible scripts, seeded datasets, figures, documentation, and release notes for one public result.",
-  },
-  {
-    title: "Provide lab access or data",
-    body: "Contribute photonic hardware context, detector traces, syndrome records, or instrumentation access for labeled validation.",
-  },
-];
-
 const routePaths = new Set(navItems.map((item) => item.path));
 const validRoutePaths = new Set([
   ...routePaths,
@@ -1366,7 +1314,10 @@ const validRoutePaths = new Set([
   "/studio/lidmas",
   ...(enableLidmasLiveRoute ? ["/studio/lidmas-live"] : []),
 ]);
-const routeAliases = new Map([["/funders", "/support"]]);
+const routeAliases = new Map([
+  ["/funders", "/research"],
+  ["/support", "/research"],
+]);
 let activeSpringScrollFrame = 0;
 
 function isUnknownPath() {
@@ -3157,88 +3108,69 @@ function TeamPage() {
   );
 }
 
-function SupportPage() {
+function FundingMap() {
+  const [activeCountry, setActiveCountry] = React.useState(countryFundingMap[0].country);
+  const sectionRef = React.useRef(null);
+  const country = countryFundingMap.find((item) => item.country === activeCountry) || countryFundingMap[0];
+
+  React.useEffect(() => {
+    const pathname = window.location.pathname.replace(/\/+$/, "");
+    const cameForFunding =
+      window.location.hash === "#funding" || pathname === "/support" || pathname === "/funders";
+
+    if (cameForFunding) {
+      sectionRef.current?.scrollIntoView();
+    }
+  }, []);
+
   return (
-    <>
-      <section className="section funders-section flush-top">
-        <div className="section-heading">
-          <p className="eyebrow">Support Paths</p>
-          <h2>Support should turn research software into reproducible photonic quantum evidence.</h2>
-          <p>
-            Gottesman Software welcomes proposal partners, university programs, funders,
-            foundations, and lab collaborators who understand that credible quantum progress
-            depends on simulation, decoding, hardware control, and repeatable evidence.
-          </p>
-        </div>
-        <div className="funder-grid">
-          {funderTracks.map((track) => (
-            <article className="funder-card" key={track.title}>
-              <p className="mono-label">{track.title}</p>
-              <p>{track.body}</p>
-            </article>
-          ))}
-        </div>
-      </section>
-
-      <section className="funder-band">
+    <section className="funding-map-section" id="funding" ref={sectionRef}>
+      <div className="funding-map-head">
         <div>
-          <p className="mono-label">support boundary</p>
-          <h2>The funding map is a proposal guide, not a list of current sponsors.</h2>
-          <p>
-            Listed agencies and programs are candidate alignment pathways for research support,
-            collaboration, fellowships, and proposal development. Gottesman Software Research
-            Group does not claim funding, endorsement, or eligibility unless explicitly stated in
-            a confirmed award or signed collaboration.
-          </p>
+          <p className="eyebrow cyan">Funding map</p>
+          <h2>Possible funding routes by country.</h2>
         </div>
-      </section>
-
-      <section className="section country-funding-section">
-        <div className="section-heading">
-          <p className="eyebrow cyan">International Funding Map</p>
-          <h2>Candidate pathways by country.</h2>
-          <p>
-            These are representative routes for research proposals, fellowships, technology
-            translation, and international collaboration. Each program has its own eligibility,
-            deadline, and institutional requirements.
-          </p>
-        </div>
-        <div className="country-funding-grid">
-          {countryFundingMap.map((country) => (
-            <article className="country-funding-card" key={country.country}>
-              <div className="country-funding-head">
-                <p className="mono-label">{country.country}</p>
-                <p>{country.fit}</p>
-              </div>
-              <div className="country-funding-routes">
-                {country.routes.map((route) => (
-                  <a href={route.href} key={route.name} target="_blank" rel="noreferrer">
-                    <span>{route.name}</span>
-                    <small>{route.kind}</small>
-                  </a>
-                ))}
-              </div>
-            </article>
+        <p>
+          A proposal guide, not a list of sponsors. Gottesman Software claims no funding,
+          endorsement, or eligibility from any program listed here.
+        </p>
+      </div>
+      <div className="funding-map-panel">
+        <div className="funding-map-tabs" role="tablist" aria-label="Countries">
+          {countryFundingMap.map((item) => (
+            <button
+              className={item.country === country.country ? "funding-map-tab is-active" : "funding-map-tab"}
+              type="button"
+              role="tab"
+              id={`funding-tab-${item.country.toLowerCase()}`}
+              aria-selected={item.country === country.country}
+              aria-controls="funding-panel"
+              key={item.country}
+              onClick={() => setActiveCountry(item.country)}
+            >
+              {item.country}
+            </button>
           ))}
         </div>
-      </section>
-
-      <section className="section support-collaboration-section">
-        <div className="section-heading compact">
-          <p className="eyebrow">How To Collaborate</p>
-          <h2>Funding should attach to a concrete artifact.</h2>
+        <div
+          className="funding-map-body"
+          role="tabpanel"
+          id="funding-panel"
+          aria-labelledby={`funding-tab-${country.country.toLowerCase()}`}
+        >
+          <p className="funding-map-fit">{country.fit}</p>
+          <div className="funding-map-routes">
+            {country.routes.map((route) => (
+              <a href={route.href} key={route.name} target="_blank" rel="noreferrer">
+                <small>{route.kind}</small>
+                <span>{route.name}</span>
+                <em aria-hidden="true">↗</em>
+              </a>
+            ))}
+          </div>
         </div>
-        <div className="support-collaboration-grid">
-          {supportCollaborationModels.map((model) => (
-            <article className="support-collaboration-card" key={model.title}>
-              <h3>{model.title}</h3>
-              <p>{model.body}</p>
-            </article>
-          ))}
-        </div>
-      </section>
-
-    </>
+      </div>
+    </section>
   );
 }
 
@@ -3713,10 +3645,10 @@ function RoutedPage({ route, onNavigate }) {
         <>
           <ResearchProgramOverview />
           <ResearchArtifacts />
+          <FundingMap />
         </>
       )}
       {route === "/team" && <TeamPage />}
-      {route === "/support" && <SupportPage />}
     </>
   );
 }

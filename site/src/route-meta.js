@@ -39,16 +39,11 @@ export const routeMeta = {
   "/research": {
     title: "Research | Gottesman Software",
     description:
-      "Peer-reviewed and preprint research on photonic simulation, GKP studies, decoder dependence, and reproducible QEC software.",
+      "Peer-reviewed and preprint research on photonic simulation, GKP studies, decoder dependence, and reproducible QEC software, with a funding map by country.",
   },
   "/team": {
     title: "Team | Gottesman Software Research Group",
     description:
-      "Leadership, research roles, recruiting tracks, and collaboration standards for the Gottesman Software research group.",
-  },
-  "/support": {
-    title: "Support | Gottesman Software",
-    description:
-      "Funding, collaboration, proposal, and support pathways for reproducible photonic quantum research software.",
+      "The founder, academic advisers, and ways to contribute to the Gottesman Software research group.",
   },
 };
