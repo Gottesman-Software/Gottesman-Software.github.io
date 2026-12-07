@@ -1,4 +1,0 @@
-User-agent: *
-Allow: /
-
-Sitemap: https://gottesman-software.github.io/sitemap.xml

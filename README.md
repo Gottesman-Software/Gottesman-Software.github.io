@@ -23,4 +23,4 @@ cd site
 npm run build
 ```
 
-The Vite source lives in `site/`. The repository root contains the current static build so GitHub Pages can serve the site even when Pages is configured to publish from the `main` branch root.
+The Vite source lives in `site/`. GitHub Pages is deployed by the `Deploy GitHub Pages` workflow, which builds `site/` and publishes `site/dist`. The repository root holds no built site; in the repository's Pages settings the source must be **GitHub Actions**, not a branch.
