@@ -150,7 +150,7 @@ const pageItems = [
     eyebrow: "Team",
     title: "A focused team for quantum software research.",
     copy:
-      "Leadership spans systems architecture, quantum artificial intelligence, and quantum machine learning, connected through reproducible software and research.",
+      "One founder and two academic advisers, working across systems architecture, quantum artificial intelligence, and quantum machine learning.",
   },
   {
     label: "Support",
@@ -762,7 +762,7 @@ const publicationGroups = [
         year: "2026",
         title:
           "Simulation of ultrafast photonic circuits via nonlinear Schrödinger dynamics and quantum detector modeling",
-        authors: "Dennis Delali Kwesi Wayo",
+        authors: "Dennis Wayo",
         venue: "Optical and Quantum Electronics 58, article 125",
         href: "https://link.springer.com/article/10.1007/s11082-026-08700-y",
         summary:
@@ -773,7 +773,7 @@ const publicationGroups = [
         year: "2025",
         title:
           "SchroSIM: A Schrödinger-Inspired Scalable Quantum Photonic Circuit Simulator for Hardware-Agnostic Quantum Computing",
-        authors: "Dennis Delali Kwesi Wayo",
+        authors: "Dennis Wayo",
         venue: "TechRxiv",
         href: "https://www.techrxiv.org/doi/abs/10.36227/techrxiv.175008354.44543221/v1",
         summary:
@@ -792,7 +792,7 @@ const publicationGroups = [
         year: "2026",
         title:
           "Decoder Dependence in Surface-Code Threshold Estimation Under Digitized Hybrid Continuous-Variable and Discrete Noise",
-        authors: "Dennis Delali Kwesi Wayo, Chinonso Onah, Leonardo Goliatt, Sven Groppe",
+        authors: "Dennis Wayo, Chinonso Onah, Leonardo Goliatt, Sven Groppe",
         venue: "Fortschritte der Physik 74(6), e70124",
         href: "https://onlinelibrary.wiley.com/doi/full/10.1002/prop.70124",
         summary:
@@ -804,7 +804,7 @@ const publicationGroups = [
         year: "2026",
         title:
           "A Unified Hardware-to-Decoder Architecture for Hybrid Continuous-Variable and Discrete-Variable Quantum Error Correction in LiDMaS+",
-        authors: "Dennis Delali Kwesi Wayo, Chinonso Onah, Leonardo Goliatt, Sven Groppe",
+        authors: "Dennis Wayo, Chinonso Onah, Leonardo Goliatt, Sven Groppe",
         venue: "arXiv:2604.15389",
         href: "https://arxiv.org/abs/2604.15389",
         summary:
@@ -816,7 +816,7 @@ const publicationGroups = [
         year: "2026",
         title:
           "Decoder Dependence in Surface-Code Threshold Estimation with Native Gottesman-Kitaev-Preskill Digitization and Parallelized Sampling",
-        authors: "Dennis Delali Kwesi Wayo, Chinonso Onah, Leonardo Goliatt, Sven Groppe",
+        authors: "Dennis Wayo, Chinonso Onah, Leonardo Goliatt, Sven Groppe",
         venue: "arXiv:2603.25757",
         href: "https://arxiv.org/abs/2603.25757",
         summary:
@@ -828,7 +828,7 @@ const publicationGroups = [
         year: "2026",
         title:
           "LiDMaS: Architecture-Level Modeling of Fault-Tolerant Magic-State Injection in GKP Photonic Qubits",
-        authors: "Dennis Delali Kwesi Wayo",
+        authors: "Dennis Wayo",
         venue: "arXiv:2601.16244",
         href: "https://arxiv.org/abs/2601.16244",
         summary:
@@ -863,7 +863,7 @@ const publicationGroups = [
         year: "2026",
         title:
           "DifGa: differentiable error mitigation for multi-mode Gaussian and non-Gaussian noise in quantum photonic circuits",
-        authors: "Dennis Delali Kwesi Wayo, Rodrigo Alves Dias, Leonardo Goliatt, Sven Groppe",
+        authors: "Dennis Wayo, Rodrigo Alves Dias, Leonardo Goliatt, Sven Groppe",
         venue: "Journal of Physics: Photonics 8, 035004",
         href: "https://iopscience.iop.org/article/10.1088/2515-7647/ae7864/meta",
         summary:
@@ -874,7 +874,7 @@ const publicationGroups = [
         year: "2026",
         title:
           "RaCS: Near-Zero-Error Classical Data Encoding on Photonic Quantum Processors via Redundancy-Assisted Coherent-State Codes",
-        authors: "Dennis Delali Kwesi Wayo, Sven Groppe",
+        authors: "Dennis Wayo, Sven Groppe",
         venue: "Fortschritte der Physik 74(4), e70095",
         href: "https://onlinelibrary.wiley.com/doi/full/10.1002/prop.70095",
         summary:
@@ -904,32 +904,38 @@ const researchFocusTracks = [
 
 const researchAgenda = [
   {
-    signal: "SIMULATE",
+    id: "schrosim",
+    signal: "Simulate",
     title: "SchroSIM",
+    accent: "#22d3ee",
     problem:
-      "Photonic circuit studies are often tied to simulator-specific models, making designs difficult to move, compare, and reproduce across compute backends.",
+      "Photonic circuit studies are tied to one simulator's models, so designs are hard to move, compare, and reproduce.",
     objective:
-      "Provide a hardware-agnostic circuit workflow that exposes assumptions, validates backend policy, and produces reproducible simulator-ready workloads.",
+      "A hardware-agnostic circuit workflow that states its assumptions, checks backend policy, and produces reproducible workloads.",
     image: "/assets/software/schrosim-studio.webp",
     imageAlt: "SchroSIM Studio in the browser showing the QPP-8 circuit in chip layout view",
   },
   {
-    signal: "DECODE",
+    id: "lidmas",
+    signal: "Decode",
     title: "LiDMaS+",
+    accent: "#fbbf24",
     problem:
-      "Quantum error-correction results are difficult to audit when noise models, decoder settings, seeds, and syndrome records are separated from the reported result.",
+      "Error-correction results are hard to audit when noise models, decoder settings, seeds, and syndrome records are kept apart from the result.",
     objective:
-      "Make decoder studies replayable and comparable by keeping configurations, provenance, warnings, and result artifacts attached to every run.",
-    image: "/assets/research/decoder-dependence-spotlight.webp",
-    imageAlt: "First page of the published decoder-dependence study",
+      "Decoder studies that can be replayed and compared, with configuration, provenance, and warnings attached to every run.",
+    image: "/assets/lab/lidmas-open-data-sources.svg",
+    imageAlt: "LiDMaS+ replay path from three public data forms through one request format to four decoders",
   },
   {
-    signal: "CONTROL",
+    id: "qdrivers",
+    signal: "Control",
     title: "Photon-QDrivers",
+    accent: "#34d399",
     problem:
-      "Moving a validated photonic workload into laboratory control requires different emulator, native-runtime, FPGA, and vendor-SDK interfaces.",
+      "Taking a validated workload into lab control means a different interface for every emulator, runtime, FPGA, and vendor SDK.",
     objective:
-      "Define a traceable execution boundary that carries validated workloads through software-controlled prototype tests before partner-lab hardware evaluation.",
+      "One traceable execution boundary that carries a workload through software-controlled prototype tests before a partner lab evaluates it.",
     image: "/assets/software/photon-qdrivers-execution-animation.svg",
     imageAlt: "Photon-QDrivers emulator and hardware execution path",
   },
@@ -1127,7 +1133,8 @@ const teamLeadership = [
   {
     name: "Dennis Wayo, PhD",
     role: "Founder & Research Lead",
-    focus: "Quantum Software Engineer / System Architect",
+    focus: "Quantum System Architect",
+    affiliation: "Georgia Institute of Technology · TU Bergakademie Freiberg",
     initials: "DW",
     status: "Founder",
     tone: "tone-cyan",
@@ -1146,8 +1153,9 @@ const teamLeadership = [
     name: "Prof. Dr. habil. Sven Groppe",
     role: "Professorship in Artificial Intelligence",
     focus: "Quantum Artificial Intelligence",
+    affiliation: "Institute of Computer Science, TU Bergakademie Freiberg",
     initials: "SG",
-    status: "Professor",
+    status: "Adviser",
     tone: "tone-green",
     image: "/assets/team/sven-groppe-editorial.webp",
     imageAlt: "Prof. Dr. habil. Sven Groppe portrait",
@@ -1156,14 +1164,15 @@ const teamLeadership = [
       { icon: "scholar", label: "Sven Groppe on Google Scholar", href: "https://scholar.google.com/citations?hl=en&user=drGVVY0AAAAJ" },
     ],
     bio:
-      "Contributes expertise in quantum artificial intelligence, scalable systems, and rigorous research methods across the software and publication program.",
+      "Advises on quantum artificial intelligence, scalable systems, and research methods across the software and publication program.",
   },
   {
     name: "Prof. Leonardo Goliatt",
     role: "Professorship in Computational Mechanics",
     focus: "Quantum Machine Learning",
+    affiliation: "Computational and Applied Mechanics, Federal University of Juiz de Fora",
     initials: "LG",
-    status: "Professor",
+    status: "Adviser",
     tone: "tone-violet",
     image: "/assets/team/leonardo-goliatt-editorial.webp",
     imageAlt: "Prof. Leonardo Goliatt portrait",
@@ -1172,50 +1181,7 @@ const teamLeadership = [
       { icon: "scholar", label: "Leonardo Goliatt on Google Scholar", href: "https://scholar.google.com/citations?hl=en&user=OyIo0IUAAAAJ" },
     ],
     bio:
-      "Contributes expertise in computational modeling, machine learning, and quantum machine learning for scientific research.",
-  },
-  {
-    placeholder: true,
-    initials: "",
-  },
-];
-
-const groupMembers = [
-  {
-    name: "Undergraduate Researcher",
-    role: "Training and reproducibility",
-    initials: "UR",
-    status: "Planned role",
-    tone: "tone-green",
-    bio:
-      "Starts with reproducible examples, tests, documentation, plots, notebooks, and small simulator or decoder tasks before taking larger ownership.",
-  },
-  {
-    name: "Rotation or Visiting Student",
-    role: "Short-term research module",
-    initials: "VS",
-    status: "Visiting role",
-    tone: "tone-blue",
-    bio:
-      "Participates in a scoped project such as decoder comparison, circuit examples, Red Pitaya validation, benchmark replication, or research artifact curation.",
-  },
-  {
-    name: "Research Software Fellow",
-    role: "Engineering quality",
-    initials: "SF",
-    status: "Fellowship role",
-    tone: "tone-amber",
-    bio:
-      "Maintains code quality, CI, release notes, typed interfaces, examples, smoke tests, benchmark scripts, and archival research artifacts.",
-  },
-  {
-    name: "External Collaborators",
-    role: "Scientific review and co-advising",
-    initials: "RC",
-    status: "Collaboration",
-    tone: "tone-slate",
-    bio:
-      "Support technical review, joint supervision, domain validation, and connections to partner labs without replacing the group training model.",
+      "Advises on computational modeling, machine learning, and quantum machine learning for scientific research.",
   },
 ];
 
@@ -1255,44 +1221,6 @@ const openResearchRoles = [
       "Contribute review, partner-lab context, photonics expertise, hardware datasets, or co-advised research modules.",
     artifact: "Expected artifact: a review memo, shared fixture, validation dataset, or joint manuscript contribution.",
     evidence: ["review memos", "shared fixtures", "joint manuscripts"],
-  },
-];
-
-const recruitingQualifications = [
-  {
-    label: "Academic preparation",
-    body:
-      "Typical backgrounds include BSc, MSc, or PhD study in computer science, quantum information, physics, electrical or computer engineering, photonics, applied mathematics, or related fields.",
-  },
-  {
-    label: "Technical preparation",
-    body:
-      "We value careful programming, reproducible experiments, numerical or systems work, documentation habits, and the ability to explain assumptions, failures, and evidence clearly.",
-  },
-  {
-    label: "Artifact selection",
-    body:
-      "Applicants should choose a track and name one artifact they want to build, such as a simulator example, decoder benchmark, paper-run script, driver profile, protocol note, dataset replay, or documentation package.",
-  },
-  {
-    label: "Inclusive research environment",
-    body:
-      "Gottesman Software welcomes applicants and collaborators of all genders, races, ethnicities, nationalities, cultures, religions, disabilities, ages, sexual orientations, and socioeconomic backgrounds.",
-  },
-];
-
-const recruitingEvidence = [
-  {
-    label: "Research ownership",
-    body: "Every role should have a scoped question, a named artifact, and a credible path to paper-quality evidence.",
-  },
-  {
-    label: "Software discipline",
-    body: "Contributors should leave behind tests, scripts, examples, and documentation that another researcher can run.",
-  },
-  {
-    label: "Claim boundaries",
-    body: "We separate simulated, replayed, loopback, and partner-lab results so public claims stay honest.",
   },
 ];
 
@@ -2896,35 +2824,36 @@ function LabPage() {
 
 function ResearchProgramOverview() {
   return (
-    <section className="section research-program-section flush-top">
-      <div className="section-heading">
-        <p className="eyebrow">Research program</p>
+    <section className="research-problems-section">
+      <div className="research-problems-head">
+        <p className="eyebrow cyan">Research program</p>
         <h2>Three tools, three research problems.</h2>
-        <p>
-          Each software project addresses a distinct problem between photonic circuit intent,
-          decoder evidence, and controlled prototype execution.
-        </p>
+        <p>Each tool exists because of one problem. Here is the problem, and what the software does about it.</p>
       </div>
-      <div className="research-agenda-grid">
-        {researchAgenda.map((item) => (
-          <article className="research-agenda-card" key={item.title}>
-            <figure className="research-agenda-media">
+      <div className="research-problems">
+        {researchAgenda.map((item, index) => (
+          <article
+            className="research-problem"
+            key={item.id}
+            style={{ "--problem-accent": item.accent }}
+          >
+            <div className="research-problem-id">
+              <span className="research-problem-index">{String(index + 1).padStart(2, "0")}</span>
+              <span className="research-problem-signal">{item.signal}</span>
+              <h3>{item.title}</h3>
+              <a href={`#pub-${item.id}`}>
+                Papers <span aria-hidden="true">↓</span>
+              </a>
+            </div>
+            <div className="research-problem-copy">
+              <p className="research-problem-label">The problem</p>
+              <p className="research-problem-statement">{item.problem}</p>
+              <p className="research-problem-label is-answer">What the software does</p>
+              <p className="research-problem-answer">{item.objective}</p>
+            </div>
+            <figure className="research-problem-media">
               <img src={item.image} alt={item.imageAlt} loading="lazy" />
             </figure>
-            <div className="research-agenda-card-body">
-              <span>{item.signal}</span>
-              <h3>{item.title}</h3>
-              <dl className="research-agenda-details">
-                <div>
-                  <dt>Research problem</dt>
-                  <dd>{item.problem}</dd>
-                </div>
-                <div>
-                  <dt>Software objective</dt>
-                  <dd>{item.objective}</dd>
-                </div>
-              </dl>
-            </div>
           </article>
         ))}
       </div>
@@ -3130,25 +3059,16 @@ function TeamPage() {
       <section className="team-leadership-section flush-top">
         <div className="team-section-head">
           <div>
-            <p className="eyebrow cyan">Core team</p>
-            <h2>Three disciplines. One research program.</h2>
+            <p className="eyebrow cyan">People</p>
+            <h2>One founder. Two advisers.</h2>
           </div>
           <p>
-            Leadership connects quantum software architecture, artificial intelligence, and
-            computational modeling around a shared standard: research should be inspectable,
-            reproducible, and useful beyond a single paper.
+            Dennis Wayo leads the software and the research. Two professors advise on quantum
+            artificial intelligence and computational modeling, and co-author the group's papers.
           </p>
         </div>
         <div className="team-person-grid is-leadership">
-          {teamLeadership.map((member, index) => member.placeholder ? (
-            <article
-              className="team-person-card is-placeholder"
-              key={`leadership-placeholder-${index}`}
-              aria-label="Reserved fourth leadership profile"
-            >
-              <span aria-hidden="true">{member.initials}</span>
-            </article>
-          ) : (
+          {teamLeadership.map((member) => (
             <article className="team-person-card" key={member.name}>
               <div
                 className={`team-portrait ${member.tone}${member.image ? " has-image" : ""}${member.portraitClass ? ` ${member.portraitClass}` : ""}`}
@@ -3165,6 +3085,7 @@ function TeamPage() {
                 <h3>{member.name}</h3>
                 <p className="team-role">{member.role}</p>
                 <p className="team-focus">{member.focus}</p>
+                <p className="team-affiliation">{member.affiliation}</p>
                 {member.profiles?.length > 0 && (
                   <div className="team-profile-links" aria-label={`${member.name} profile links`}>
                     {member.profiles.map((profile) => (
@@ -3188,50 +3109,21 @@ function TeamPage() {
         </div>
       </section>
 
-      <section className="section team-members-section">
-        <div className="section-heading compact">
-          <p className="eyebrow">Contribution paths</p>
-          <h2>Participation stays deliberately small and scoped.</h2>
-          <p>
-            Current paths focus on undergraduate projects, short research visits, software
-            fellowships, and external collaboration, with each contribution tied to one clear
-            artifact.
-          </p>
-        </div>
-        <div className="team-person-grid is-members">
-          {groupMembers.map((member) => (
-            <article className="team-person-card is-compact" key={member.name}>
-              <div className={`team-portrait ${member.tone}`} aria-hidden="true">
-                <span>{member.initials}</span>
-                <small>{member.status}</small>
-              </div>
-              <div className="team-person-copy">
-                <h3>{member.name}</h3>
-                <p className="team-role">{member.role}</p>
-                <p>{member.bio}</p>
-              </div>
-            </article>
-          ))}
-        </div>
-      </section>
-
       <section className="section team-recruiting-section">
         <div className="team-recruiting-head">
           <div>
-            <p className="eyebrow">Work with us</p>
-            <h2>Selected paths for focused contributions.</h2>
+            <p className="eyebrow">Contribute</p>
+            <h2>Four ways to contribute.</h2>
           </div>
           <p>
-            These paths are for people who can take ownership of a clearly bounded artifact, from
-            software tests and documentation to hardware notes, reproducible examples, or joint
-            technical review.
+            These are not funded positions. Each path is a scoped piece of work tied to one
+            artifact, agreed by email before it starts.
           </p>
         </div>
         <div className="team-open-role-grid">
           {openResearchRoles.map((role) => (
             <article className="team-open-role-card" key={role.title}>
               <div className="team-open-role-top">
-                <p className="mono-label">{role.status}</p>
                 <span>{role.track}</span>
               </div>
               <h3>{role.title}</h3>
@@ -3245,45 +3137,22 @@ function TeamPage() {
             </article>
           ))}
         </div>
-        <div className="team-qualifications-band">
-          <div className="team-qualifications-grid">
-            {recruitingQualifications.map((item) => (
-              <article className="team-qualification-card" key={item.label}>
-                <h3>{item.label}</h3>
-                <p>{item.body}</p>
-              </article>
-            ))}
-          </div>
-        </div>
-        <div className="team-hiring-evidence-grid">
-          {recruitingEvidence.map((item) => (
-            <article className="team-hiring-evidence-item" key={item.label}>
-              <h3>{item.label}</h3>
-              <p>{item.body}</p>
-            </article>
-          ))}
-        </div>
+        <p className="team-inclusion">
+          Gottesman Software welcomes contributors of all genders, races, ethnicities,
+          nationalities, cultures, religions, disabilities, ages, sexual orientations, and
+          socioeconomic backgrounds.
+        </p>
         <div className="team-recruiting-callout">
           <div>
             <p className="mono-label">expression of interest</p>
-            <h3>Send a short note with your track, background, and one artifact you would like to build.</h3>
+            <h3>Send a short note with your background and one artifact you would like to build.</h3>
           </div>
           <a href="mailto:dwayo3@gatech.edu?subject=Gottesman%20Software%20research%20role%20interest">
-            Contact about roles
+            Email about contributing
           </a>
         </div>
       </section>
 
-      <section className="team-band">
-        <div>
-          <p className="mono-label">collaboration standard</p>
-          <h2>Every contribution should strengthen the evidence trail.</h2>
-        </div>
-        <p>
-          The operating model favors reproducible experiments, scoped claims, readable artifacts,
-          and reviewable software over informal or unsupported technical assertions.
-        </p>
-      </section>
     </>
   );
 }
