@@ -1854,10 +1854,13 @@ function HomeIntro() {
           </div>
           <figure className="home-intro-visual">
             <img
-              src="/assets/home/research-collaboration.webp"
-              alt="Illustrative university research team collaborating around a photonics optical bench"
+              src="/assets/home/schrosim-chip-layout.webp"
+              alt="SchroSIM chip layout view of a multi-mode photonic circuit with ring sources, interferometer stages and routed waveguides"
               loading="lazy"
             />
+            <figcaption>
+              SchroSIM chip layout view of a multi-mode photonic circuit.
+            </figcaption>
           </figure>
         </div>
       </section>
