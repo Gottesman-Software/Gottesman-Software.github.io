@@ -203,28 +203,29 @@ const socialIconPaths = {
 
 const footerLinkGroups = [
   {
-    title: "Research Facilities",
+    title: "Software",
+    links: [
+      { label: "Software overview", path: "/software" },
+      { label: "SchroSIM", href: "https://github.com/Gottesman-Software/SchroSIM" },
+      { label: "LiDMaS+", href: "https://github.com/Gottesman-Software/lidmas_cpp" },
+      { label: "Photon-QDrivers", href: "https://github.com/Gottesman-Software/photon-qdrivers" },
+    ],
+  },
+  {
+    title: "Explore",
     links: [
       { label: "Gottesman Studio", path: "/studio" },
-      { label: "Prototype Lab", path: "/lab" },
       { label: "Benchmark Observatory", href: "/benchmarks/" },
-      { label: "Publications", path: "/research" },
+      { label: "Prototype Lab", path: "/lab" },
     ],
   },
   {
-    title: "Updates",
+    title: "Research group",
     links: [
-      { label: "Research Updates", path: "/research" },
-      { label: "Open-Source Notes", path: "/software" },
-      { label: "Support Updates", path: "/support" },
-    ],
-  },
-  {
-    title: "Research Group",
-    links: [
-      { label: "Contact Us", href: "#contact" },
-      { label: "Research Roles", path: "/team" },
-      { label: "Collaboration", path: "/support" },
+      { label: "Research and publications", path: "/research" },
+      { label: "Team and roles", path: "/team" },
+      { label: "Support and funding", path: "/support" },
+      { label: "Contact", href: "#contact" },
     ],
   },
 ];
@@ -350,7 +351,7 @@ const softwareShowcases = [
 
 const studioSurfaces = [
   {
-    name: "SchroSIM Designer",
+    name: "SchroSIM Studio",
     icon: "Sc",
     eyebrow: "Circuit design and simulation",
     status: "Online workbench",
@@ -393,11 +394,11 @@ const studioSurfaces = [
     image: "/assets/software/photon-qdrivers-execution-animation.svg",
     imageAlt: "Photon-QDrivers execution boundary animation",
     copy:
-      "Preview the route from validated photonic workloads to simulator and loopback tests before any partner-lab hardware is involved.",
+      "Preview the route from validated photonic workloads to simulator and loopback tests before any laboratory hardware is involved.",
     points: [
       "Validate PhotonicCircuit IR against backend capabilities",
       "Run emulator or loopback jobs for early control checks",
-      "Package timing logs and result frames for partner-lab review",
+      "Package timing logs and result frames for laboratory review",
     ],
     primaryPath: "/lab",
     primaryLabel: "View lab workflow",
@@ -422,7 +423,7 @@ const studioImplementationPlan = [
     step: "03",
     title: "Check control paths",
     copy:
-      "Use simulator and loopback workflows to test software-controlled execution before promoting a study to partner-lab hardware.",
+      "Use simulator and loopback workflows to test software-controlled execution before promoting a study to laboratory hardware.",
   },
   {
     step: "04",
@@ -637,7 +638,8 @@ const quickStartScripts = [
       [{ type: "variable", text: "circuit" }, { text: "." }, { type: "function", text: "beamSplitter" }, { text: "(" }, { type: "property", text: "theta" }, { text: ": " }, { type: "number", text: "0.785" }, { text: ", " }, { type: "number", text: "0" }, { text: ", " }, { type: "number", text: "1" }, { text: ")" }],
       [{ type: "variable", text: "circuit" }, { text: "." }, { type: "function", text: "measureHomodyne" }, { text: "(" }, { type: "property", text: "mode" }, { text: ": " }, { type: "number", text: "0" }, { text: ", " }, { type: "property", text: "theta" }, { text: ": " }, { type: "number", text: "0.0" }, { text: ")" }],
       [],
-      [{ type: "keyword", text: "let" }, { text: " " }, { type: "variable", text: "result" }, { text: " = " }, { type: "keyword", text: "try" }, { text: " " }, { type: "class", text: "Simulator" }, { text: "." }, { type: "function", text: "runAndMeasure" }, { text: "(" }, { type: "variable", text: "circuit" }, { text: ")" }],
+      [{ type: "keyword", text: "var" }, { text: " " }, { type: "variable", text: "rng" }, { text: ": " }, { type: "keyword", text: "any" }, { text: " " }, { type: "class", text: "RandomNumberGenerator" }, { text: " = " }, { type: "class", text: "SystemRandomNumberGenerator" }, { text: "()" }],
+      [{ type: "keyword", text: "let" }, { text: " " }, { type: "variable", text: "result" }, { text: " = " }, { type: "keyword", text: "try" }, { text: " " }, { type: "class", text: "Simulator" }, { text: "." }, { type: "function", text: "runAndMeasure" }, { text: "(" }, { type: "variable", text: "circuit" }, { text: ", " }, { type: "property", text: "rng" }, { text: ": &" }, { type: "variable", text: "rng" }, { text: ")" }],
       [{ type: "function", text: "print" }, { text: "(" }, { type: "string", text: '"measurements:"' }, { text: ", " }, { type: "variable", text: "result" }, { text: "." }, { type: "property", text: "measurements" }, { text: "." }, { type: "property", text: "count" }, { text: ")" }],
     ],
   },
@@ -684,30 +686,6 @@ const quickStartScripts = [
       [{ type: "variable", text: "result" }, { text: " = " }, { type: "variable", text: "driver" }, { text: "." }, { type: "function", text: "run" }, { text: "(" }, { type: "variable", text: "job" }, { text: ")" }],
       [{ type: "function", text: "print" }, { text: "(" }, { type: "variable", text: "result" }, { text: ")" }],
     ],
-  },
-];
-
-const softwareMaturityBoundaries = [
-  {
-    name: "SchroSIM",
-    current:
-      "Public core workflows expose CLI, SDK, docs, examples, backend-aware execution, tracing, and reproducibility guidance.",
-    boundary:
-      "The UI is treated as public research software alongside the CLI and SDK, with development tracked openly as the interface matures.",
-  },
-  {
-    name: "LiDMaS+",
-    current:
-      "Stable work is CLI-first with C++20/Python packaging, docs, examples, hardware replay paths, and manuscript-oriented paper runs.",
-    boundary:
-      "The UI remains active development, and hardware integrations should be described by live or replay mode rather than as owned quantum hardware.",
-  },
-  {
-    name: "Photon-QDrivers",
-    current:
-      "The driver stack has a Python API, C++ runtime, native backend, FPGA mailbox contract, portable SystemVerilog, and a Red Pitaya host profile.",
-    boundary:
-      "SchroSIM and LiDMaS plugins are currently placeholders, and the Red Pitaya profile is a host/runtime path rather than a complete board firmware image.",
   },
 ];
 
@@ -2332,6 +2310,21 @@ function SoftwareMeta({ repo, languages, license, install, installNote, docs }) 
 }
 
 function SoftwareQuickStartFolder() {
+  const [activeFile, setActiveFile] = React.useState(quickStartScripts[0].file);
+  const [copiedFile, setCopiedFile] = React.useState(null);
+  const script = quickStartScripts.find((item) => item.file === activeFile) || quickStartScripts[0];
+
+  const copyScript = async () => {
+    const text = script.code.map((line) => line.map((part) => part.text).join("")).join("\n");
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopiedFile(script.file);
+      window.setTimeout(() => setCopiedFile(null), 1800);
+    } catch {
+      setCopiedFile(null);
+    }
+  };
+
   return (
     <section className="section quickstart-section">
       <div className="section-heading compact">
@@ -2352,61 +2345,49 @@ function SoftwareQuickStartFolder() {
           <span>quick start</span>
         </div>
         <div className="quickstart-body">
-          <aside className="quickstart-sidebar" aria-label="Quick start files">
-            {quickStartScripts.map((script) => (
-              <div
-                className="quickstart-file-card"
-                key={script.file}
-                style={{ "--script-accent": script.accent }}
+          <div className="quickstart-sidebar" role="tablist" aria-label="Quick start files">
+            {quickStartScripts.map((item) => (
+              <button
+                className={`quickstart-file-card${item.file === script.file ? " is-active" : ""}`}
+                type="button"
+                role="tab"
+                id={`quickstart-tab-${item.language.toLowerCase()}`}
+                aria-selected={item.file === script.file}
+                aria-controls="quickstart-panel"
+                key={item.file}
+                style={{ "--script-accent": item.accent }}
+                onClick={() => setActiveFile(item.file)}
               >
                 <span className="folder-icon" aria-hidden="true" />
-                <div>
-                  <p>{script.file}</p>
-                  <span>{script.language}</span>
-                </div>
-              </div>
-            ))}
-          </aside>
-          <div className="quickstart-code-grid">
-            {quickStartScripts.map((script) => (
-              <article
-                className="quickstart-code-window"
-                key={script.file}
-                style={{ "--script-accent": script.accent }}
-              >
-                <div className="quickstart-code-head">
-                  <span>{script.file}</span>
-                  <strong>{script.label}</strong>
-                </div>
-                <p>{script.summary}</p>
-                <CodeSnippet lines={script.code} />
-              </article>
+                <span className="quickstart-file-text">
+                  <strong>{item.label}</strong>
+                  <small>
+                    {item.file} · {item.language}
+                  </small>
+                </span>
+              </button>
             ))}
           </div>
+          <div className="quickstart-code-grid">
+            <article
+              className="quickstart-code-window"
+              role="tabpanel"
+              id="quickstart-panel"
+              aria-labelledby={`quickstart-tab-${script.language.toLowerCase()}`}
+              style={{ "--script-accent": script.accent }}
+            >
+              <div className="quickstart-code-head">
+                <span>{script.file}</span>
+                <strong>{script.label}</strong>
+                <button className="quickstart-copy" type="button" onClick={copyScript}>
+                  {copiedFile === script.file ? "Copied" : "Copy"}
+                </button>
+              </div>
+              <p>{script.summary}</p>
+              <CodeSnippet lines={script.code} />
+            </article>
+          </div>
         </div>
-      </div>
-    </section>
-  );
-}
-
-function SoftwareCurrentState() {
-  return (
-    <section className="section software-maturity-section">
-      <div className="section-heading compact">
-        <p className="eyebrow">Current State</p>
-        <h2>What is ready now.</h2>
-        <p>
-          Each project states its working surface, active development track, and current limits.
-        </p>
-      </div>
-      <div className="software-maturity-grid">
-        {softwareMaturityBoundaries.map((item) => (
-          <article className="software-maturity-card" key={item.name}>
-            <h3>{item.name}</h3>
-            <p>{item.current}</p>
-            <p className="software-maturity-boundary">{item.boundary}</p>
-          </article>
-        ))}
       </div>
     </section>
   );
@@ -2472,7 +2453,6 @@ function SoftwarePage() {
       ))}
 
       <SoftwareQuickStartFolder />
-      <SoftwareCurrentState />
     </>
   );
 }
@@ -2569,13 +2549,21 @@ function StudioPage({ onNavigate, route }) {
             <p className="eyebrow cyan">Gottesman Studio</p>
             <h1>Design, decode, and validate photonic quantum experiments.</h1>
             <p>
-              Open access workbenches for SchroSIM circuit studies, LiDMaS+ decoder evidence,
+              Open-access workbenches for SchroSIM circuit studies, LiDMaS+ decoder evidence,
               and Photon-QDrivers simulator or loopback workflows.
             </p>
+            <div className="studio-hero-actions">
+              <a className="studio-hero-action is-primary" href="#studio-start">
+                Open a workbench
+              </a>
+              <a className="studio-hero-action" href="#studio-docs">
+                Read the docs
+              </a>
+            </div>
           </div>
             </section>
 
-            <section className="studio-platform-start" aria-labelledby="studio-get-started">
+            <section className="studio-platform-start" id="studio-start" aria-labelledby="studio-get-started">
           <div className="studio-platform-heading">
             <h2 id="studio-get-started">Get started</h2>
             <p>
@@ -2594,6 +2582,11 @@ function StudioPage({ onNavigate, route }) {
                   <span>{surface.icon || "GS"}</span>
                   <p>{surface.eyebrow}</p>
                 </div>
+                <p
+                  className={`studio-status-badge${surface.status === "Coming soon" ? " is-pending" : ""}`}
+                >
+                  {surface.status === "Coming soon" ? "Coming soon" : "Online now"}
+                </p>
                 <h3>{surface.name}</h3>
                 <p>{surface.copy}</p>
                 <ul>
@@ -2671,6 +2664,17 @@ function appendQueryParam(route, key, value) {
   return `${route}${separator}${key}=${encodeURIComponent(value)}`;
 }
 
+function StudioSmallScreenNote({ href }) {
+  return (
+    <p className="studio-small-screen-note">
+      This workbench is built for larger screens.{" "}
+      <a href={href} target="_blank" rel="noreferrer">
+        Open it in a full window
+      </a>
+    </p>
+  );
+}
+
 function StudioSchrosimWorkbench() {
   // GitHub Pages lets browsers cache the Studio's index.html for 10 minutes, and reloading this page
   // does not reload the frame. A per-visit query makes the frame fetch the current index.html; its
@@ -2678,6 +2682,7 @@ function StudioSchrosimWorkbench() {
   const [src] = React.useState(() => appendQueryParam(schrosimStudioUrl, "v", Date.now().toString(36)));
   return (
     <section className="studio-app-route">
+      <StudioSmallScreenNote href={schrosimStudioUrl} />
       <div className="studio-app-frame-shell">
         <iframe
           className="studio-app-frame"
@@ -2724,6 +2729,7 @@ function StudioEmbeddedWorkbench({ mode = "public" }) {
 
   return (
     <section className="studio-app-route">
+      <StudioSmallScreenNote href={iframeSrc} />
       <div className="studio-app-frame-shell">
         <iframe
           className="studio-app-frame"
@@ -3613,42 +3619,6 @@ function SupportPage() {
   );
 }
 
-function Contact() {
-  return (
-    <section className="cta-section" id="contact">
-      <img src="/assets/gottesman-software-emblem-v3-black-background.png" alt="Gottesman Software emblem" />
-      <div className="cta-copy">
-        <div className="cta-text">
-          <p className="eyebrow cyan">Open research and collaboration</p>
-          <h2>Build reproducible photonic research with us.</h2>
-          <p>
-            Explore the public repositories, review the evidence boundaries, or contact the
-            research group about software, publications, prototype validation, and collaboration.
-          </p>
-        </div>
-        <div className="cta-actions">
-          <div className="cta-action-row">
-            <a
-              className="contact-link contact-link-primary"
-              href="https://github.com/Gottesman-Software"
-              target="_blank"
-              rel="noreferrer"
-            >
-              Explore GitHub
-            </a>
-            <a
-              className="contact-link"
-              href="mailto:dwayo3@gatech.edu?subject=Gottesman%20Software%20collaboration"
-            >
-              Email the research group
-            </a>
-          </div>
-        </div>
-      </div>
-    </section>
-  );
-}
-
 function SocialIcon({ icon }) {
   return (
     <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
@@ -3657,61 +3627,143 @@ function SocialIcon({ icon }) {
   );
 }
 
-function Footer({ route, onNavigate }) {
+function FooterSocials() {
   return (
-    <footer className="footer">
-      <Contact />
-      <div className="footer-main">
-        <div className="footer-left">
-          <div className="footer-brand-block">
-            <div>
-              <p className="footer-name">Gottesman Software Research Group</p>
-              <p className="footer-legal">Open research software for photonic quantum systems.</p>
-              <p className="footer-copyright">&copy; 2026 Gottesman Software.</p>
-              <div className="footer-socials" aria-label="Social media links">
-                {socialLinks.map((item) => {
-                  const isExternal = item.href.startsWith("http");
+    <div className="site-footer-socials" aria-label="Social media links">
+      {socialLinks.map((item) => {
+        const isExternal = item.href.startsWith("http");
 
-                  return (
-                    <a
-                      href={item.href}
-                      key={item.label}
-                      target={isExternal ? "_blank" : undefined}
-                      rel={isExternal ? "noreferrer" : undefined}
-                      aria-label={item.label}
-                    >
-                      <SocialIcon icon={item.icon} />
-                    </a>
-                  );
-                })}
-              </div>
-              <button
-                className="footer-cookie-settings"
-                type="button"
-                onClick={() => window.dispatchEvent(new Event("gottesman:open-cookie-preferences"))}
-              >
-                Cookie settings
-              </button>
-            </div>
+        return (
+          <a
+            href={item.href}
+            key={item.label}
+            target={isExternal ? "_blank" : undefined}
+            rel={isExternal ? "noreferrer" : undefined}
+            aria-label={item.label}
+          >
+            <SocialIcon icon={item.icon} />
+          </a>
+        );
+      })}
+    </div>
+  );
+}
+
+function Footer({ onNavigate, compact = false }) {
+  const openCookieSettings = () =>
+    window.dispatchEvent(new Event("gottesman:open-cookie-preferences"));
+  const contactHref = "mailto:dwayo3@gatech.edu?subject=Gottesman%20Software%20collaboration";
+
+  if (compact) {
+    return (
+      <footer className="site-footer is-compact">
+        <div className="site-footer-bar">
+          <p>&copy; 2026 Gottesman Software Research Group</p>
+          <div className="site-footer-bar-links">
+            <a href={contactHref}>Contact</a>
+            <a href="https://github.com/Gottesman-Software" target="_blank" rel="noreferrer">
+              GitHub
+            </a>
+            <button type="button" onClick={openCookieSettings}>
+              Cookie settings
+            </button>
           </div>
         </div>
-        <div className="footer-link-groups">
+      </footer>
+    );
+  }
+
+  return (
+    <footer className="site-footer">
+      <section className="site-footer-cta" id="contact" aria-labelledby="site-footer-cta-title">
+        <div className="site-footer-cta-inner">
+          <div className="site-footer-cta-copy">
+            <p className="eyebrow cyan">Open research and collaboration</p>
+            <h2 id="site-footer-cta-title">Build reproducible photonic research with us.</h2>
+            <p>
+              Explore the public repositories, review the evidence boundaries, or contact the
+              research group about software, publications, prototype validation, and collaboration.
+            </p>
+          </div>
+          <div className="site-footer-cta-actions">
+            <a className="site-footer-button is-primary" href={contactHref}>
+              Email the research group
+            </a>
+            <a
+              className="site-footer-button"
+              href="https://github.com/Gottesman-Software"
+              target="_blank"
+              rel="noreferrer"
+            >
+              Explore GitHub
+            </a>
+          </div>
+        </div>
+      </section>
+      <div className="site-footer-main">
+        <div className="site-footer-brand">
+          <PageLink
+            className="site-footer-logo"
+            to="/"
+            onNavigate={onNavigate}
+            aria-label="Gottesman Software home"
+          >
+            <span className="site-footer-emblem" aria-hidden="true" />
+            <span className="site-footer-wordmark">
+              <span>Gottesman</span>
+              <span>Software</span>
+            </span>
+          </PageLink>
+          <p>
+            Open research software for photonic quantum systems: circuit design, error-correction
+            decoding, and prototype control.
+          </p>
+          <FooterSocials />
+        </div>
+        <nav className="site-footer-nav" aria-label="Footer">
           {footerLinkGroups.map((group) => (
-            <div className="footer-link-group" key={group.title}>
+            <div className="site-footer-group" key={group.title}>
               <p>{group.title}</p>
-              {group.links.map((link) =>
-                link.path ? (
-                  <PageLink key={link.label} to={link.path} onNavigate={onNavigate}>
-                    {link.label}
-                  </PageLink>
-                ) : (
-                  <a href={link.href} key={link.label}>
-                    {link.label}
-                  </a>
-                ),
-              )}
+              <ul>
+                {group.links.map((link) => {
+                  const isExternal = link.href?.startsWith("http");
+
+                  return (
+                    <li key={link.label}>
+                      {link.path ? (
+                        <PageLink to={link.path} onNavigate={onNavigate}>
+                          {link.label}
+                        </PageLink>
+                      ) : (
+                        <a
+                          href={link.href}
+                          target={isExternal ? "_blank" : undefined}
+                          rel={isExternal ? "noreferrer" : undefined}
+                        >
+                          {link.label}
+                          {isExternal && <span aria-hidden="true"> ↗</span>}
+                        </a>
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
             </div>
           ))}
+        </nav>
+      </div>
+      <div className="site-footer-bar">
+        <p>&copy; 2026 Gottesman Software Research Group</p>
+        <p className="site-footer-licence">
+          SchroSIM and LiDMaS+ are MIT licensed; Photon-QDrivers is Apache-2.0.
+        </p>
+        <div className="site-footer-bar-links">
+          <button type="button" onClick={openCookieSettings}>
+            Cookie settings
+          </button>
+          <button type="button" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}>
+            Back to top ↑
+          </button>
         </div>
       </div>
     </footer>
@@ -4129,7 +4181,7 @@ export default function App() {
         {notFound && <NotFoundNotice onDismiss={() => setNotFound(false)} />}
         <RoutedPage route={route} onNavigate={navigate} />
       </main>
-      {!isStudioRoute && <Footer route={route} onNavigate={navigate} />}
+      <Footer onNavigate={navigate} compact={isStudioRoute && route !== "/studio"} />
       <ScrollEnhancements route={route} />
       <CookieBanner route={route} />
     </>
