@@ -1789,13 +1789,31 @@ function Hero({ onNavigate }) {
           control validation.
         </p>
         <div className="hero-actions">
-          <PageLink className="hero-action hero-action-primary" to="/software" onNavigate={onNavigate}>
-            Explore the software
+          <PageLink
+            className="hero-action hero-action-primary"
+            to="/studio/schrosim"
+            onNavigate={onNavigate}
+          >
+            Try SchroSIM in your browser
           </PageLink>
           <PageLink className="hero-action" to="/research" onNavigate={onNavigate}>
             Review the research
           </PageLink>
         </div>
+        <a
+          className="hero-proof"
+          href="https://doi.org/10.1002/prop.70124"
+          target="_blank"
+          rel="noreferrer"
+        >
+          <strong>
+            p<sub>c</sub> = 0.0531
+          </strong>
+          <span>
+            Surface-code threshold estimate from a LiDMaS+ decoder study, Pauli-reference mode.
+            Peer reviewed in Fortschritte der Physik, 2026.
+          </span>
+        </a>
         <p className="hero-boundary">
           Public claims are limited to software, simulation, replay, and documented prototype
           workflows unless hardware evidence is explicitly identified.
@@ -1909,7 +1927,7 @@ const benchmarkLiterature = [
 
 const benchmarkPublishedResults = [
   {
-    field: "Hybrid CV-discrete sweep",
+    field: "Pauli-reference sweep",
     source: "Median threshold crossing",
     reference: "Peer reviewed · Fortschritte der Physik, 2026",
     figure: "0.0531",
