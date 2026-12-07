@@ -7059,3 +7059,31 @@ h3 {
     margin-left: 0;
   }
 }
+
+/* Lab page: three equal workstreams */
+.lab-workstream-copy p.lab-handoff:not(.eyebrow) {
+  margin-top: 24px;
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+.lab-handoff a {
+  color: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  white-space: nowrap;
+}
+
+.lab-workstream.dark .lab-step-list li {
+  color: rgba(255, 255, 255, 0.74);
+}
+
+.lab-workstream.dark .lidmas-replay-media img {
+  aspect-ratio: 960 / 600;
+  object-fit: contain;
+}
+
+.lab-media-panel img {
+  background: #0c1b28;
+}
