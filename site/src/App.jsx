@@ -752,7 +752,7 @@ const researchThesisItems = [
       "Illustrative prototype control board connected to fiber and measurement hardware on an optical bench",
     role: "Prototype control and execution boundaries",
     copy:
-      "Route validated workloads through emulators, native runtime paths, FPGA contracts, and hardware adapters without losing provenance.",
+      "Route validated workloads to emulators, a native runtime, and FPGA loopback paths without losing provenance. Complete photonic hardware is outside the project today.",
   },
 ];
 
@@ -1789,8 +1789,8 @@ function Hero({ onNavigate }) {
           control validation.
         </p>
         <div className="hero-actions">
-          <PageLink className="hero-action hero-action-primary" to="/software" onNavigate={onNavigate}>
-            Explore the software
+          <PageLink className="hero-action hero-action-primary" to="/studio" onNavigate={onNavigate}>
+            Open the Studio
           </PageLink>
           <PageLink className="hero-action" to="/research" onNavigate={onNavigate}>
             Review the research
@@ -1805,19 +1805,41 @@ function Hero({ onNavigate }) {
   );
 }
 
-function HomeIntro() {
+function QuantumDevilLauncher({ source }) {
   const [gameOpen, setGameOpen] = React.useState(false);
 
   const openGame = () => {
-    trackEvent("quantum_devil_opened", { source: "home_intro" });
+    trackEvent("quantum_devil_opened", { source });
     setGameOpen(true);
   };
 
   const closeGame = () => {
-    trackEvent("quantum_devil_closed", { source: "home_intro" });
+    trackEvent("quantum_devil_closed", { source });
     setGameOpen(false);
   };
 
+  return (
+    <>
+      <button className="qd-launch-button" type="button" onClick={openGame}>
+        <span className="qd-launch-mascot" aria-hidden="true">
+          <span className="qd-launch-mascot-antenna" />
+          <span className="qd-launch-mascot-head">
+            <span className="qd-launch-mascot-eye" />
+            <span className="qd-launch-mascot-eye" />
+          </span>
+          <span className="qd-launch-mascot-body" />
+        </span>
+        <span className="qd-launch-copy">
+          <small>Experimental game</small>
+          <strong>Play Quantum Devil</strong>
+        </span>
+      </button>
+      <QuantumDevilDialog open={gameOpen} onClose={closeGame} />
+    </>
+  );
+}
+
+function HomeIntro() {
   return (
     <>
       <section className="section home-intro-section">
@@ -1837,31 +1859,19 @@ function HomeIntro() {
               quantum error correction. The work carries that discipline into photonic research
               software and carefully bounded prototype workflows.
             </p>
-            <button className="qd-launch-button" type="button" onClick={openGame}>
-              <span className="qd-launch-mascot" aria-hidden="true">
-                <span className="qd-launch-mascot-antenna" />
-                <span className="qd-launch-mascot-head">
-                  <span className="qd-launch-mascot-eye" />
-                  <span className="qd-launch-mascot-eye" />
-                </span>
-                <span className="qd-launch-mascot-body" />
-              </span>
-              <span className="qd-launch-copy">
-                <small>Experimental game</small>
-                <strong>Play Quantum Devil</strong>
-              </span>
-            </button>
           </div>
           <figure className="home-intro-visual">
             <img
-              src="/assets/home/research-collaboration.webp"
-              alt="Illustrative university research team collaborating around a photonics optical bench"
+              src="/assets/home/schrosim-chip-layout.webp"
+              alt="SchroSIM chip layout view of a multi-mode photonic circuit with ring sources, interferometer stages and routed waveguides"
               loading="lazy"
             />
+            <figcaption>
+              SchroSIM chip layout view of a multi-mode photonic circuit.
+            </figcaption>
           </figure>
         </div>
       </section>
-      <QuantumDevilDialog open={gameOpen} onClose={closeGame} />
     </>
   );
 }
@@ -1899,7 +1909,7 @@ const benchmarkLiterature = [
 
 const benchmarkPublishedResults = [
   {
-    field: "Hybrid CV-discrete sweep",
+    field: "Pauli-reference sweep",
     source: "Median threshold crossing",
     reference: "Peer reviewed · Fortschritte der Physik, 2026",
     figure: "0.0531",
@@ -2532,6 +2542,13 @@ function StudioPage({ onNavigate, route }) {
               Send feedback
             </a>
           </article>
+          <aside className="studio-play-row" aria-label="Experimental game">
+            <p>
+              <strong>Take a break.</strong> Quantum Devil is a small experimental game from the
+              group, separate from the research workbenches.
+            </p>
+            <QuantumDevilLauncher source="studio_docs" />
+          </aside>
             </section>
           </>
         )}
