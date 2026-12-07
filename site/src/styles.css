@@ -310,45 +310,6 @@ h3 {
   color: #020307;
 }
 
-.hero-proof {
-  display: flex;
-  max-width: 720px;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 6px 18px;
-  margin-top: 30px;
-  color: rgba(255, 255, 255, 0.78);
-  font-size: 14px;
-  line-height: 1.55;
-  text-decoration: none;
-}
-
-.hero-proof strong {
-  color: #fff;
-  font-family: "Roboto Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 26px;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-  white-space: nowrap;
-}
-
-.hero-proof sub {
-  font-size: 0.6em;
-}
-
-.hero-proof span {
-  flex: 1 1 320px;
-  text-decoration: underline;
-  text-decoration-color: rgba(34, 211, 238, 0.6);
-  text-underline-offset: 4px;
-}
-
-.hero-proof:hover span,
-.hero-proof:focus-visible span {
-  color: #fff;
-  text-decoration-color: #22d3ee;
-}
-
 .hero-boundary {
   max-width: 720px;
   margin-top: 24px;

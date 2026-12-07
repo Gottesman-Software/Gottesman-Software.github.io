@@ -1789,31 +1789,13 @@ function Hero({ onNavigate }) {
           control validation.
         </p>
         <div className="hero-actions">
-          <PageLink
-            className="hero-action hero-action-primary"
-            to="/studio/schrosim"
-            onNavigate={onNavigate}
-          >
-            Try SchroSIM in your browser
+          <PageLink className="hero-action hero-action-primary" to="/studio" onNavigate={onNavigate}>
+            Open the Studio
           </PageLink>
           <PageLink className="hero-action" to="/research" onNavigate={onNavigate}>
             Review the research
           </PageLink>
         </div>
-        <a
-          className="hero-proof"
-          href="https://doi.org/10.1002/prop.70124"
-          target="_blank"
-          rel="noreferrer"
-        >
-          <strong>
-            p<sub>c</sub> = 0.0531
-          </strong>
-          <span>
-            Surface-code threshold estimate from a LiDMaS+ decoder study, Pauli-reference mode.
-            Peer reviewed in Fortschritte der Physik, 2026.
-          </span>
-        </a>
         <p className="hero-boundary">
           Public claims are limited to software, simulation, replay, and documented prototype
           workflows unless hardware evidence is explicitly identified.
