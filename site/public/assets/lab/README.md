@@ -9,3 +9,7 @@
   is written for; it is not a photograph of a Gottesman Software bench.
 
 The SchroSIM block reuses `../home/schrosim-chip-layout.webp`.
+
+The Lab hero plays `../headers/lab-schrosim-photons.mp4` (poster `lab-schrosim-photons.webp`):
+a two-second screen recording of the SchroSIM chip layout view supplied by the research group,
+cropped, scaled to 1440 px wide and re-encoded without audio.
