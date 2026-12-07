@@ -752,7 +752,7 @@ const researchThesisItems = [
       "Illustrative prototype control board connected to fiber and measurement hardware on an optical bench",
     role: "Prototype control and execution boundaries",
     copy:
-      "Route validated workloads through emulators, native runtime paths, FPGA contracts, and hardware adapters without losing provenance.",
+      "Route validated workloads to emulators, a native runtime, and FPGA loopback paths without losing provenance. Complete photonic hardware is outside the project today.",
   },
 ];
 
