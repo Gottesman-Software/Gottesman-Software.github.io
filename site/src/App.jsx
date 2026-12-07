@@ -260,8 +260,8 @@ const softwareShowcases = [
     logo: "/assets/software/schrosim-logo.webp",
     media: "/assets/software/schrosim-studio.webp",
     mediaAlt:
-      "SchroSIM Studio in the browser after a completed run of a heralded pair source circuit",
-    mediaCaption: "SchroSIM Studio in the browser, after running the heralded pair source example.",
+      "SchroSIM Studio in the browser showing the QPP-8 circuit in chip layout view with a completed run",
+    mediaCaption: "SchroSIM Studio in the browser: the QPP-8 circuit in chip layout view.",
     role: "Continuous-variable photonic circuit design, simulation, and chip layout.",
     summary:
       "Build photonic workloads, check backend policy, and choose model-exact or controlled-approximation simulation paths before hardware access.",
@@ -354,8 +354,8 @@ const studioSurfaces = [
     icon: "Sc",
     eyebrow: "Circuit design and simulation",
     status: "Online workbench",
-    image: "/assets/software/schrosim-ui-preview.gif",
-    imageAlt: "Animated SchroSIM Studio desktop interface preview",
+    image: "/assets/software/schrosim-studio.webp",
+    imageAlt: "SchroSIM Studio in the browser showing the QPP-8 circuit in chip layout view",
     copy:
       "Build continuous-variable photonic circuits in the browser: drag ring sources, couplers, MZIs, filters and SNSPDs onto the workspace, edit their parameters, and see the simulation update as you edit.",
     points: [
@@ -900,8 +900,8 @@ const researchAgenda = [
       "Photonic circuit studies are often tied to simulator-specific models, making designs difficult to move, compare, and reproduce across compute backends.",
     objective:
       "Provide a hardware-agnostic circuit workflow that exposes assumptions, validates backend policy, and produces reproducible simulator-ready workloads.",
-    image: "/assets/software/schrosim-ui-preview.gif",
-    imageAlt: "Actual SchroSIM circuit simulation workspace",
+    image: "/assets/software/schrosim-studio.webp",
+    imageAlt: "SchroSIM Studio in the browser showing the QPP-8 circuit in chip layout view",
   },
   {
     signal: "DECODE",

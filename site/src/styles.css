@@ -619,15 +619,48 @@ h3 {
 }
 
 .software-preview {
-  margin-top: 18px;
+  position: relative;
+  z-index: 1;
+  margin: clamp(-44px, -3vw, -22px) clamp(14px, 3vw, 36px) 0;
   overflow: hidden;
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  border-radius: 10px;
   background: var(--black);
+  box-shadow:
+    0 34px 70px rgba(2, 6, 23, 0.38),
+    0 10px 22px rgba(2, 6, 23, 0.26);
+  animation: software-preview-float 7s ease-in-out infinite;
+}
+
+.software-showcase:nth-of-type(odd) .software-preview {
+  animation-delay: -3.5s;
 }
 
 .software-preview img {
+  display: block;
   width: 100%;
-  aspect-ratio: 16 / 9;
-  object-fit: contain;
+  height: auto;
+}
+
+.software-logo-band {
+  padding-bottom: clamp(44px, 5vw, 70px);
+}
+
+@keyframes software-preview-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-9px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .software-preview {
+    animation: none;
+  }
 }
 
 .software-preview figcaption {
@@ -727,7 +760,7 @@ h3 {
   font-size: 13px;
 }
 
-.software-copy-panel .software-links,
+.software-copy-panel p.software-links:not(.eyebrow),
 .software-links {
   display: flex;
   flex-wrap: wrap;
