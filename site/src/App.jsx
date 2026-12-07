@@ -2048,6 +2048,96 @@ function ResearchThesis({ onNavigate }) {
   );
 }
 
+const industryTargets = [
+  {
+    name: "Xanadu",
+    logo: "/assets/industry/xanadu-logo.webp",
+    invertLogo: true,
+    location: "Toronto, Canada",
+    relation:
+      "Public Xanadu datasets are replayed in LiDMaS+ (arXiv:2604.15389); Borealis is a Photon-QDrivers target profile.",
+    href: "https://www.xanadu.ai/",
+  },
+  {
+    name: "PsiQuantum",
+    logo: "/assets/industry/psiquantum-logo.webp",
+    location: "Palo Alto, United States",
+    relation:
+      "Fault-tolerant photonic platform; an offline compilation and interoperability target in Photon-QDrivers.",
+    href: "https://www.psiquantum.com/",
+  },
+  {
+    name: "Q.ANT",
+    logo: "/assets/industry/qant-logo.svg",
+    location: "Stuttgart, Germany",
+    relation: "Photonic processors; a prospective target, not yet referenced in our tools.",
+    href: "https://qant.com/",
+  },
+  {
+    name: "Quandela",
+    logo: "/assets/industry/quandela-logo.webp",
+    location: "Massy, France",
+    relation:
+      "Ascella and Belenos are Photon-QDrivers device profiles; Perceval is a listed emulator path.",
+    href: "https://www.quandela.com/",
+  },
+  {
+    name: "ORCA Computing",
+    logo: "/assets/industry/orca-logo.svg",
+    location: "London, United Kingdom",
+    relation: "PT Series systems are a listed on-premises execution target in Photon-QDrivers.",
+    href: "https://orcacomputing.com/",
+  },
+];
+
+function IndustryTargets() {
+  return (
+    <section className="section affiliations-section industry-targets-section" aria-labelledby="industry-targets-title">
+      <div className="section-heading compact">
+        <p className="eyebrow">Industry targets</p>
+        <h2 id="industry-targets-title">Hardware programmes our tools are built toward.</h2>
+        <p>
+          Photonic quantum companies whose public devices, datasets, or software the three tools
+          target. These are not partners.
+        </p>
+      </div>
+      <div className="affiliations-grid industry-targets-grid">
+        {industryTargets.map((company) => (
+          <a
+            className="affiliation-item"
+            href={company.href}
+            key={company.name}
+            rel="noreferrer"
+            target="_blank"
+          >
+            <span className="affiliation-logo-frame">
+              {company.logo ? (
+                <img
+                  className={company.invertLogo ? "is-inverted" : undefined}
+                  src={company.logo}
+                  alt={company.name}
+                  loading="lazy"
+                />
+              ) : (
+                <span className="industry-target-wordmark">{company.name}</span>
+              )}
+            </span>
+            <span className="affiliation-meta">
+              <strong>{company.name}</strong>
+              <small>{company.location}</small>
+              <span className="industry-target-relation">{company.relation}</span>
+            </span>
+          </a>
+        ))}
+      </div>
+      <p className="affiliations-note">
+        Company names and marks identify hardware programmes the software targets. No partnership,
+        sponsorship, or endorsement exists or is implied.
+      </p>
+    </section>
+  );
+}
+
 function InstitutionalConnections() {
   return (
     <section className="section affiliations-section" aria-labelledby="institutional-connections-title">
@@ -3904,6 +3994,7 @@ function HomePage({ route, onNavigate }) {
       <HomeIntro />
       <ResearchThesis onNavigate={onNavigate} />
       <InstitutionalConnections />
+      <IndustryTargets />
     </>
   );
 }
