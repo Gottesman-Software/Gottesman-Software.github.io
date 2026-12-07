@@ -28,8 +28,10 @@ function replaceMeta(html, attribute, key, content) {
 }
 
 function renderRoute(route) {
-  const meta = routeMeta[route] || routeMeta["/"];
-  const url = `${siteOrigin}${route === "/" ? "/" : route}`;
+  // "/support" is kept as an address for old links; it shows the Research page.
+  const canonicalRoute = route === "/support" ? "/research" : route;
+  const meta = routeMeta[canonicalRoute] || routeMeta["/"];
+  const url = `${siteOrigin}${canonicalRoute === "/" ? "/" : canonicalRoute}`;
   let html = baseHtml
     .replace(/<title>.*?<\/title>/i, `<title>${meta.title}</title>`)
     .replace(/<link\s+rel=["']canonical["'][^>]*>/i, `<link rel="canonical" href="${url}">`);
