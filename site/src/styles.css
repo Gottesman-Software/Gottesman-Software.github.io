@@ -1474,6 +1474,33 @@ h3 {
   padding: clamp(72px, 9vw, 118px) clamp(28px, 8vw, 120px);
 }
 
+.studio-play-row {
+  display: flex;
+  grid-column: 1 / -1;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px 28px;
+  border-top: 1px solid rgba(255, 255, 255, 0.16);
+  padding-top: 24px;
+}
+
+.studio-play-row p {
+  max-width: 56ch;
+  margin: 0;
+  color: rgba(255, 255, 255, 0.68);
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.studio-play-row p strong {
+  color: #fff;
+}
+
+.studio-play-row .qd-launch-button {
+  border-color: rgba(255, 255, 255, 0.28);
+}
+
 .studio-platform-start {
   border-top: 1px solid rgba(255, 255, 255, 0.16);
   background: #030509;

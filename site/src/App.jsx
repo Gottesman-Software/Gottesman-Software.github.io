@@ -1805,19 +1805,41 @@ function Hero({ onNavigate }) {
   );
 }
 
-function HomeIntro() {
+function QuantumDevilLauncher({ source }) {
   const [gameOpen, setGameOpen] = React.useState(false);
 
   const openGame = () => {
-    trackEvent("quantum_devil_opened", { source: "home_intro" });
+    trackEvent("quantum_devil_opened", { source });
     setGameOpen(true);
   };
 
   const closeGame = () => {
-    trackEvent("quantum_devil_closed", { source: "home_intro" });
+    trackEvent("quantum_devil_closed", { source });
     setGameOpen(false);
   };
 
+  return (
+    <>
+      <button className="qd-launch-button" type="button" onClick={openGame}>
+        <span className="qd-launch-mascot" aria-hidden="true">
+          <span className="qd-launch-mascot-antenna" />
+          <span className="qd-launch-mascot-head">
+            <span className="qd-launch-mascot-eye" />
+            <span className="qd-launch-mascot-eye" />
+          </span>
+          <span className="qd-launch-mascot-body" />
+        </span>
+        <span className="qd-launch-copy">
+          <small>Experimental game</small>
+          <strong>Play Quantum Devil</strong>
+        </span>
+      </button>
+      <QuantumDevilDialog open={gameOpen} onClose={closeGame} />
+    </>
+  );
+}
+
+function HomeIntro() {
   return (
     <>
       <section className="section home-intro-section">
@@ -1837,20 +1859,6 @@ function HomeIntro() {
               quantum error correction. The work carries that discipline into photonic research
               software and carefully bounded prototype workflows.
             </p>
-            <button className="qd-launch-button" type="button" onClick={openGame}>
-              <span className="qd-launch-mascot" aria-hidden="true">
-                <span className="qd-launch-mascot-antenna" />
-                <span className="qd-launch-mascot-head">
-                  <span className="qd-launch-mascot-eye" />
-                  <span className="qd-launch-mascot-eye" />
-                </span>
-                <span className="qd-launch-mascot-body" />
-              </span>
-              <span className="qd-launch-copy">
-                <small>Experimental game</small>
-                <strong>Play Quantum Devil</strong>
-              </span>
-            </button>
           </div>
           <figure className="home-intro-visual">
             <img
@@ -1864,7 +1872,6 @@ function HomeIntro() {
           </figure>
         </div>
       </section>
-      <QuantumDevilDialog open={gameOpen} onClose={closeGame} />
     </>
   );
 }
@@ -2535,6 +2542,13 @@ function StudioPage({ onNavigate, route }) {
               Send feedback
             </a>
           </article>
+          <aside className="studio-play-row" aria-label="Experimental game">
+            <p>
+              <strong>Take a break.</strong> Quantum Devil is a small experimental game from the
+              group, separate from the research workbenches.
+            </p>
+            <QuantumDevilLauncher source="studio_docs" />
+          </aside>
             </section>
           </>
         )}
