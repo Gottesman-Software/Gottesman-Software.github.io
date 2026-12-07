@@ -127,6 +127,13 @@ const pageItems = [
     title: "Three tools, three ways into the lab.",
     copy:
       "SchroSIM layouts go to open fabrication runs and 3D prints. LiDMaS+ replays open hardware data. Photon-QDrivers tests control paths on a Red Pitaya board. Each path says what works today and what is still planned.",
+    heroImage: "/assets/headers/lab-schrosim-photons.webp",
+    heroVideo: "/assets/headers/lab-schrosim-photons.mp4",
+    heroPlaybackRate: 0.5,
+    heroActions: [
+      { label: "See the three paths", href: "#lab-schrosim", primary: true },
+      { label: "Open Benchmark Observatory", href: "/benchmarks/" },
+    ],
   },
   {
     label: "Research",
@@ -134,8 +141,7 @@ const pageItems = [
     eyebrow: "Quantum Research",
     title: "Research that connects models, decoders, and hardware.",
     copy:
-      "Selected publications and active studies behind SchroSIM, LiDMaS+, and Photon-QDrivers, with the evidence path attached.",
-    heroImage: "/assets/headers/research-original-quantum.png",
+      "Journal articles and preprints behind SchroSIM, LiDMaS+, and Photon-QDrivers, each with what it found and where the code is.",
     heroPosition: "center",
   },
   {
@@ -745,102 +751,147 @@ const institutionalConnections = [
   },
 ];
 
-const quantumResearchThemes = [
+const publicationGroups = [
   {
-    theme: "Differentiable Mitigation",
-    signal: "DIF",
-    title:
-      "DifGa: differentiable error mitigation for multi-mode Gaussian and non-Gaussian noise in quantum photonic circuits",
-    authors: "Dennis Delali Kwesi Wayo, Rodrigo Alves Dias, Leonardo Goliatt, Sven Groppe",
-    venue: "Journal of Physics: Photonics 8, 035004, 2026",
-    href: "https://iopscience.iop.org/article/10.1088/2515-7647/ae7864/meta",
-    summary:
-      "Defines an observable-level mitigation workflow for continuous-variable photonic circuits under Gaussian loss and weak non-Gaussian phase noise, using differentiable optimization over trainable Gaussian recovery layers.",
-    tags: ["CV photonics", "error mitigation", "Gaussian noise", "PennyLane"],
+    id: "schrosim",
+    name: "SchroSIM",
+    scope: "Photonic circuit simulation",
+    papers: [
+      {
+        kind: "Journal article",
+        year: "2026",
+        title:
+          "Simulation of ultrafast photonic circuits via nonlinear Schrödinger dynamics and quantum detector modeling",
+        authors: "Dennis Delali Kwesi Wayo",
+        venue: "Optical and Quantum Electronics 58, article 125",
+        href: "https://link.springer.com/article/10.1007/s11082-026-08700-y",
+        summary:
+          "Builds a Python simulation framework for integrated quantum photonic systems governed by nonlinear Schrödinger dynamics, split-step Fourier propagation, and probabilistic photodetection models.",
+      },
+      {
+        kind: "Preprint",
+        year: "2025",
+        title:
+          "SchroSIM: A Schrödinger-Inspired Scalable Quantum Photonic Circuit Simulator for Hardware-Agnostic Quantum Computing",
+        authors: "Dennis Delali Kwesi Wayo",
+        venue: "TechRxiv",
+        href: "https://www.techrxiv.org/doi/abs/10.36227/techrxiv.175008354.44543221/v1",
+        summary:
+          "Concept note for the simulator: a graphical frontend, an intermediate circuit compiler, and GPU-oriented backends for hardware-agnostic photonic circuit simulation.",
+        code: "https://github.com/Gottesman-Software/SchroSIM",
+      },
+    ],
   },
   {
-    theme: "Hardware-to-Decoder QEC",
-    signal: "H2D",
-    title:
-      "A Unified Hardware-to-Decoder Architecture for Hybrid Continuous-Variable and Discrete-Variable Quantum Error Correction in LiDMaS+",
-    authors: "Dennis Delali Kwesi Wayo, Chinonso Onah, Leonardo Goliatt, Sven Groppe",
-    venue: "arXiv:2604.15389, 2026",
-    href: "https://arxiv.org/abs/2604.15389",
-    summary:
-      "Introduces a LiDMaS+ hardware-to-logical-to-decoder stack that normalizes provider records into one decoder I/O contract and replays them across MWPM, UF, BP, and neural-MWPM.",
-    tags: ["LiDMaS+", "hardware replay", "decoder I/O", "hybrid CV-DV QEC"],
+    id: "lidmas",
+    name: "LiDMaS+",
+    scope: "Decoders and error correction",
+    papers: [
+      {
+        kind: "Journal article",
+        year: "2026",
+        title:
+          "Decoder Dependence in Surface-Code Threshold Estimation Under Digitized Hybrid Continuous-Variable and Discrete Noise",
+        authors: "Dennis Delali Kwesi Wayo, Chinonso Onah, Leonardo Goliatt, Sven Groppe",
+        venue: "Fortschritte der Physik 74(6), e70124",
+        href: "https://onlinelibrary.wiley.com/doi/full/10.1002/prop.70124",
+        summary:
+          "Compares decoders in one workflow. In the Pauli-reference sweep the matching-style backend outperforms Union-Find, with a crossing median of 0.0531; in the hybrid sweep the crossing estimate depends on the estimator.",
+        code: "https://github.com/Gottesman-Software/lidmas_cpp/tree/main/examples/paper_runs/paper_01",
+      },
+      {
+        kind: "Preprint",
+        year: "2026",
+        title:
+          "A Unified Hardware-to-Decoder Architecture for Hybrid Continuous-Variable and Discrete-Variable Quantum Error Correction in LiDMaS+",
+        authors: "Dennis Delali Kwesi Wayo, Chinonso Onah, Leonardo Goliatt, Sven Groppe",
+        venue: "arXiv:2604.15389",
+        href: "https://arxiv.org/abs/2604.15389",
+        summary:
+          "Normalizes provider records into one decoder request format and replays them through MWPM, UF, BP, and neural-MWPM. All 108 fixture and 4,000 real-slice lines from Xanadu public data replayed without parse errors.",
+        code: "https://github.com/Gottesman-Software/lidmas_cpp/tree/main/examples/paper_runs/paper_03",
+      },
+      {
+        kind: "Preprint",
+        year: "2026",
+        title:
+          "Decoder Dependence in Surface-Code Threshold Estimation with Native Gottesman-Kitaev-Preskill Digitization and Parallelized Sampling",
+        authors: "Dennis Delali Kwesi Wayo, Chinonso Onah, Leonardo Goliatt, Sven Groppe",
+        venue: "arXiv:2603.25757",
+        href: "https://arxiv.org/abs/2603.25757",
+        summary:
+          "Benchmarks four decoders under Pauli noise and native GKP digitization. Only MWPM gives stable crossing estimates, and threaded sampling runs 1.34× faster in Pauli mode and 1.94× faster in GKP mode.",
+        code: "https://github.com/Gottesman-Software/lidmas_cpp",
+      },
+      {
+        kind: "Preprint",
+        year: "2026",
+        title:
+          "LiDMaS: Architecture-Level Modeling of Fault-Tolerant Magic-State Injection in GKP Photonic Qubits",
+        authors: "Dennis Delali Kwesi Wayo",
+        venue: "arXiv:2601.16244",
+        href: "https://arxiv.org/abs/2601.16244",
+        summary:
+          "Models repeat-until-success T-gate magic-state preparation in GKP photonic qubits. Finite squeezing is the dominant error source; photon loss mainly affects the heralded failure rate.",
+      },
+    ],
   },
   {
-    theme: "Coherent-State Codes",
-    signal: "RAC",
-    title:
-      "RaCS: Near-Zero-Error Classical Data Encoding on Photonic Quantum Processors via Redundancy-Assisted Coherent-State Codes",
-    authors: "Dennis Delali Kwesi Wayo, Sven Groppe",
-    venue: "Fortschritte der Physik 74(4), e70095, 2026",
-    href: "https://onlinelibrary.wiley.com/doi/full/10.1002/prop.70095",
-    summary:
-      "Evaluates redundancy-assisted coherent-state encoding for classical data on photonic quantum processors, comparing homodyne and threshold detection under loss and alphabet-size sweeps.",
-    tags: ["coherent states", "photonic processors", "homodyne detection", "PennyLane"],
+    id: "qdrivers",
+    name: "Photon-QDrivers",
+    scope: "Control and execution",
+    papers: [
+      {
+        kind: "In preparation",
+        year: "",
+        title: "No publication yet.",
+        authors: "",
+        venue: "",
+        summary:
+          "The reference experiments for a first manuscript are in the repository: an analytic loopback evaluation, instruction-level RTL parity, and a board-bridge run, each with a manifest of file digests.",
+        code: "https://github.com/Gottesman-Software/photon-qdrivers/tree/main/examples/paper_01/experiments",
+      },
+    ],
   },
   {
-    theme: "GKP Threshold Estimation",
-    signal: "GKP",
-    title:
-      "Decoder Dependence in Surface-Code Threshold Estimation with Native Gottesman-Kitaev-Preskill Digitization and Parallelized Sampling",
-    authors: "Dennis Delali Kwesi Wayo, Chinonso Onah, Leonardo Goliatt, Sven Groppe",
-    venue: "arXiv:2603.25757, 2026",
-    href: "https://arxiv.org/abs/2603.25757",
-    summary:
-      "Quantifies how decoder and estimator choices affect surface-code threshold studies under Pauli noise and native GKP-style Gaussian displacement digitization with parallelized LiDMaS+ sampling.",
-    tags: ["GKP digitization", "surface code", "thresholds", "parallel sampling"],
-  },
-  {
-    theme: "Ultrafast Quantum Photonics",
-    signal: "NLSE",
-    title:
-      "Simulation of ultrafast photonic circuits via nonlinear Schrodinger dynamics and quantum detector modeling",
-    authors: "Dennis Delali Kwesi Wayo",
-    venue: "Optical and Quantum Electronics 58, article 125, 2026",
-    href: "https://link.springer.com/article/10.1007/s11082-026-08700-y",
-    summary:
-      "Builds a Python simulation framework for integrated quantum photonic systems governed by nonlinear Schrodinger dynamics, split-step Fourier propagation, and probabilistic photodetection models.",
-    tags: ["NLSE", "ultrafast photonics", "single-photon detectors", "SchroSIM"],
-  },
-  {
-    theme: "Photonic Magic-State Modeling",
-    signal: "LID",
-    title: "LiDMaS: Architecture-Level Modeling of Fault-Tolerant Magic-State Injection in GKP Photonic Qubits",
-    authors: "Dennis Delali Kwesi Wayo",
-    venue: "arXiv:2601.16244, 2026",
-    href: "https://arxiv.org/abs/2601.16244",
-    summary:
-      "Models repeat-until-success logical T-gate magic-state preparation in GKP photonic qubits, tracking finite squeezing, photon loss, surface-code distance, success probability, and logical fidelity.",
-    tags: ["GKP qubits", "magic states", "finite squeezing", "fault tolerance"],
-  },
-  {
-    theme: "Physics-Informed Materials AI",
-    signal: "PINN",
-    title: "Ensembles of Graph and Physics-Informed Machine Learning for Scientific Modeling in Materials Science: A Review",
-    authors: "Dennis Delali Kwesi Wayo",
-    venue: "Archives of Computational Methods in Engineering 33, 963-988, 2026",
-    href: "https://link.springer.com/article/10.1007/s11831-025-10325-5",
-    summary:
-      "Reviews ensemble GNNs, PINNs, mixture-of-experts, uncertainty assessment, and benchmark datasets for robust scientific modeling in materials science and physics-informed simulation.",
-    tags: ["graph ML", "PINNs", "materials modeling", "uncertainty"],
-  },
-  {
-    theme: "Photonic Simulator Architecture",
-    signal: "SCS",
-    title:
-      "SchroSIM: A Schroedinger-Inspired Scalable Quantum Photonic Circuit Simulator for Hardware-Agnostic Quantum Computing",
-    authors: "Dennis Delali Kwesi Wayo",
-    venue: "TechRxiv preprint, 2025",
-    href: "https://www.techrxiv.org/doi/abs/10.36227/techrxiv.175008354.44543221/v1",
-    summary:
-      "Presents the SchroSIM simulator concept: a modular frontend, intermediate compiler, and GPU-oriented backend stack for hardware-agnostic photonic quantum circuit simulation.",
-    tags: ["SchroSIM", "photonic circuits", "hardware-agnostic simulation", "TechRxiv"],
+    id: "methods",
+    name: "Photonic methods",
+    scope: "Not tied to one tool",
+    papers: [
+      {
+        kind: "Journal article",
+        year: "2026",
+        title:
+          "DifGa: differentiable error mitigation for multi-mode Gaussian and non-Gaussian noise in quantum photonic circuits",
+        authors: "Dennis Delali Kwesi Wayo, Rodrigo Alves Dias, Leonardo Goliatt, Sven Groppe",
+        venue: "Journal of Physics: Photonics 8, 035004",
+        href: "https://iopscience.iop.org/article/10.1088/2515-7647/ae7864/meta",
+        summary:
+          "Defines an observable-level mitigation workflow for continuous-variable photonic circuits under Gaussian loss and weak non-Gaussian phase noise, using differentiable optimization over trainable Gaussian recovery layers.",
+      },
+      {
+        kind: "Journal article",
+        year: "2026",
+        title:
+          "RaCS: Near-Zero-Error Classical Data Encoding on Photonic Quantum Processors via Redundancy-Assisted Coherent-State Codes",
+        authors: "Dennis Delali Kwesi Wayo, Sven Groppe",
+        venue: "Fortschritte der Physik 74(4), e70095",
+        href: "https://onlinelibrary.wiley.com/doi/full/10.1002/prop.70095",
+        summary:
+          "Compares homodyne and threshold detection for coherent-state encoding under loss. In simulation, homodyne detection suppresses the bit-error rate far more strongly than threshold detection.",
+      },
+    ],
   },
 ];
+
+const otherPublication = {
+  title:
+    "Ensembles of Graph and Physics-Informed Machine Learning for Scientific Modeling in Materials Science: A Review",
+  venue: "Archives of Computational Methods in Engineering 33, 963-988",
+  href: "https://link.springer.com/article/10.1007/s11831-025-10325-5",
+};
+
+const publicationProfile = "https://orcid.org/0000-0001-9980-6247";
 
 const researchFocusTracks = [
   "photonic circuit simulation",
@@ -850,21 +901,6 @@ const researchFocusTracks = [
   "coherent-state photonic encoding",
   "physics-informed scientific modeling",
 ];
-
-const researchSpotlight = {
-  eyebrow: "Publication Spotlight",
-  signal: "DEC",
-  title: "Decoder Dependence in Surface-Code Threshold Estimation Under Digitized Hybrid Continuous-Variable and Discrete Noise",
-  authors: "Dennis Delali Kwesi Wayo, Chinonso Onah, Leonardo Goliatt, Sven Groppe",
-  image: "/assets/research/decoder-dependence-spotlight.webp",
-  imageAlt:
-    "First page preview of the Fortschritte der Physik article on decoder dependence in surface-code threshold estimation.",
-  href: "https://onlinelibrary.wiley.com/doi/full/10.1002/prop.70124",
-  venue: "Fortschritte der Physik 74(6), e70124, 2026",
-  summary:
-    "Decoder choice and estimator resolution can shift threshold conclusions under hybrid CV-discrete noise. This paper anchors the LiDMaS+ decoder-evidence program.",
-  facts: ["LiDMaS+ workflow", "hybrid CV-discrete sweeps", "accepted 4 June 2026"],
-};
 
 const researchAgenda = [
   {
@@ -891,44 +927,11 @@ const researchAgenda = [
     signal: "CONTROL",
     title: "Photon-QDrivers",
     problem:
-      "Moving a validated photonic workload into laboratory control requires different emulator, native-runtime, FPGA, and hardware-adapter interfaces.",
+      "Moving a validated photonic workload into laboratory control requires different emulator, native-runtime, FPGA, and vendor-SDK interfaces.",
     objective:
       "Define a traceable execution boundary that carries validated workloads through software-controlled prototype tests before partner-lab hardware evaluation.",
-    image: "/assets/software/photon-qdrivers-compile-run-flow.png",
-    imageAlt: "Photon-QDrivers compile and run workflow",
-  },
-];
-
-const claimEvidencePipeline = [
-  {
-    step: "01",
-    label: "Question",
-    copy: "Define the claim.",
-  },
-  {
-    step: "02",
-    label: "Artifact",
-    copy: "Attach source, version, and seed.",
-  },
-  {
-    step: "03",
-    label: "Replay",
-    copy: "Run the same fixture.",
-  },
-  {
-    step: "04",
-    label: "Benchmark",
-    copy: "Measure thresholds or timing.",
-  },
-  {
-    step: "05",
-    label: "Publish",
-    copy: "Release scripts and figures.",
-  },
-  {
-    step: "06",
-    label: "Translate",
-    copy: "Feed results back into software.",
+    image: "/assets/software/photon-qdrivers-execution-animation.svg",
+    imageAlt: "Photon-QDrivers emulator and hardware execution path",
   },
 ];
 
@@ -1119,27 +1122,6 @@ const redPitayaBoard = {
   copy: "One board configuration, one jumper, one measured digital loopback.",
   specs: ["Zynq 7010", "125 MHz fabric clock, 8 ns tick", "Digital loopback on two IO pins"],
 };
-
-const labProofBoundaries = [
-  {
-    title: "The lab can show",
-    items: [
-      "A SchroSIM layout passes the openEBL rule check and exports as GDS and STL.",
-      "LiDMaS+ decoders give reproducible outcomes on public hardware data.",
-      "Photon-QDrivers commands reach a board and come back with the expected counts.",
-      "Every result carries a label: simulated, open-data replay, loopback, or partner lab.",
-    ],
-  },
-  {
-    title: "The lab cannot show alone",
-    items: [
-      "It is not a complete photonic quantum computer.",
-      "A rule-clean layout is not a working chip until a run has been measured.",
-      "Open-data replay is not live decoding on a running machine.",
-      "A loopback does not replace calibrated sources, modulators, and detectors.",
-    ],
-  },
-];
 
 const teamLeadership = [
   {
@@ -2132,6 +2114,19 @@ function PageHero({ page }) {
         <p className="eyebrow">{page.eyebrow}</p>
         <h1>{page.title}</h1>
         <p>{page.copy}</p>
+        {page.heroActions && (
+          <div className="studio-hero-actions">
+            {page.heroActions.map((action) => (
+              <a
+                className={action.primary ? "studio-hero-action is-primary" : "studio-hero-action"}
+                href={action.href}
+                key={action.href}
+              >
+                {action.label}
+              </a>
+            ))}
+          </div>
+        )}
       </div>
     </section>
   );
@@ -2798,35 +2793,6 @@ function LabRoadmap() {
   );
 }
 
-function LabProofBoundary() {
-  return (
-    <section className="section lab-proof-section">
-      <div className="lab-proof-grid">
-        <div className="lab-proof-copy">
-          <p className="eyebrow cyan">Proof Boundary</p>
-          <h2>What the lab can and cannot show.</h2>
-          <p>
-            Each path produces evidence about software, layouts, and control signals.
-            Optical-hardware claims still depend on calibrated equipment and a collaborating lab.
-          </p>
-        </div>
-        <div className="lab-proof-panels">
-          {labProofBoundaries.map((group) => (
-            <article className="lab-proof-panel" key={group.title}>
-              <h3>{group.title}</h3>
-              <ul>
-                {group.items.map((item) => (
-                  <li key={item}>{item}</li>
-                ))}
-              </ul>
-            </article>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
 function LabMedia({ id }) {
   if (id === "schrosim") {
     return (
@@ -2924,22 +2890,6 @@ function LabPage() {
         </section>
       ))}
 
-      <LabProofBoundary />
-
-      <section className="lab-benchmark-callout" aria-labelledby="benchmark-observatory-title">
-        <div>
-          <p className="eyebrow">Research benchmarks &amp; validation</p>
-          <h2 id="benchmark-observatory-title">Compare every target with published evidence.</h2>
-          <p>
-            The Benchmark Observatory separates literature baselines, proposed acceptance criteria,
-            pending measurements, and reproducibly verified results across SchroSIM, LiDMaS+, and
-            Photon-QDrivers.
-          </p>
-        </div>
-        <a className="lab-benchmark-link" href="/benchmarks/">
-          Open Benchmark Observatory <span aria-hidden="true">↗</span>
-        </a>
-      </section>
     </>
   );
 }
@@ -2948,8 +2898,8 @@ function ResearchProgramOverview() {
   return (
     <section className="section research-program-section flush-top">
       <div className="section-heading">
-        <p className="eyebrow">Research in three views</p>
-        <h2>Three flagship tools for three research bottlenecks.</h2>
+        <p className="eyebrow">Research program</p>
+        <h2>Three tools, three research problems.</h2>
         <p>
           Each software project addresses a distinct problem between photonic circuit intent,
           decoder evidence, and controlled prototype execution.
@@ -2975,26 +2925,6 @@ function ResearchProgramOverview() {
                 </div>
               </dl>
             </div>
-          </article>
-        ))}
-      </div>
-    </section>
-  );
-}
-
-function ClaimEvidencePipeline() {
-  return (
-    <section className="section research-pipeline-section">
-      <div className="section-heading compact">
-        <p className="eyebrow cyan">Evidence Path</p>
-        <h2>Six steps from question to usable result.</h2>
-      </div>
-      <div className="research-pipeline-track" aria-label="Research claim to evidence pipeline">
-        {claimEvidencePipeline.map((item) => (
-          <article className="research-pipeline-step" key={item.step}>
-            <span>{item.step}</span>
-            <h3>{item.label}</h3>
-            <p>{item.copy}</p>
           </article>
         ))}
       </div>
@@ -3117,64 +3047,62 @@ function ResearchArtifacts({ standalone = false }) {
   return (
     <section className={`section research-section${standalone ? " flush-top" : ""}`}>
       <div className="section-heading">
-        <p className="eyebrow">Selected Publications</p>
-        <h2>Start with the paper, then follow the research thread.</h2>
+        <p className="eyebrow">Publications</p>
+        <h2>Papers by tool, newest first.</h2>
         <p>
-          Explore the featured study, then browse the wider research program by topic.
+          Each entry states what the paper found. Where the scripts behind it are public, a Code
+          link goes to them.
         </p>
       </div>
-      <article className="research-spotlight">
-        <a
-          className="research-spotlight-paper"
-          href={researchSpotlight.href}
-          target="_blank"
-          rel="noreferrer"
-          aria-label={`Open spotlight paper: ${researchSpotlight.title}`}
-        >
-          <img src={researchSpotlight.image} alt={researchSpotlight.imageAlt} loading="lazy" />
-        </a>
-        <div className="research-spotlight-copy">
-          <p className="research-theme-index">00</p>
-          <p className="eyebrow">{researchSpotlight.eyebrow}</p>
-          <h3>{researchSpotlight.title}</h3>
-          <p className="research-authors">{researchSpotlight.authors}</p>
-          <p className="research-venue">{researchSpotlight.venue}</p>
-          <p>{researchSpotlight.summary}</p>
-          <div className="research-tags">
-            {researchSpotlight.facts.map((fact) => (
-              <span key={fact}>{fact}</span>
-            ))}
-          </div>
-          <div className="research-links">
-            <a href={researchSpotlight.href} target="_blank" rel="noreferrer">
-              Paper
-            </a>
-          </div>
-        </div>
-      </article>
-      <div className="research-theme-grid">
-        {quantumResearchThemes.map((item, index) => (
-          <article className="research-theme-card" key={item.title}>
-            <div className="research-theme-copy">
-              <p className="research-theme-index">{String(index + 1).padStart(2, "0")}</p>
-              <p className="eyebrow">{item.theme}</p>
-              <h3>{item.title}</h3>
-              <p className="research-authors">{item.authors}</p>
-              <p className="research-venue">{item.venue}</p>
-              <div className="research-tags">
-                {item.tags.slice(0, 2).map((tag) => (
-                  <span key={tag}>{tag}</span>
-                ))}
-              </div>
-              <div className="research-links">
-                <a href={item.href} target="_blank" rel="noreferrer">
-                  Paper
-                </a>
-              </div>
+      <div className="pub-groups">
+        {publicationGroups.map((group) => (
+          <section className="pub-group" key={group.id} aria-labelledby={`pub-${group.id}`}>
+            <header className="pub-group-head">
+              <h3 id={`pub-${group.id}`}>{group.name}</h3>
+              <p>{group.scope}</p>
+            </header>
+            <div className="pub-list">
+              {group.papers.map((paper) => (
+                <article className="pub-row" key={paper.title + paper.venue}>
+                  <p className="pub-kind">
+                    <span>{paper.kind}</span>
+                    {paper.year && <span>{paper.year}</span>}
+                  </p>
+                  <div className="pub-body">
+                    <h4>{paper.title}</h4>
+                    {paper.authors && <p className="pub-authors">{paper.authors}</p>}
+                    {paper.venue && <p className="pub-venue">{paper.venue}</p>}
+                    <p className="pub-summary">{paper.summary}</p>
+                  </div>
+                  <div className="pub-links">
+                    {paper.href && (
+                      <a className="pub-link-primary" href={paper.href} target="_blank" rel="noreferrer">
+                        Paper <span aria-hidden="true">↗</span>
+                      </a>
+                    )}
+                    {paper.code && (
+                      <a href={paper.code} target="_blank" rel="noreferrer">
+                        Code <span aria-hidden="true">↗</span>
+                      </a>
+                    )}
+                  </div>
+                </article>
+              ))}
             </div>
-          </article>
+          </section>
         ))}
       </div>
+      <p className="pub-footnote">
+        Also by the group, outside photonic quantum software:{" "}
+        <a href={otherPublication.href} target="_blank" rel="noreferrer">
+          {otherPublication.title}
+        </a>
+        , {otherPublication.venue}. Full record on{" "}
+        <a href={publicationProfile} target="_blank" rel="noreferrer">
+          ORCID
+        </a>
+        .
+      </p>
     </section>
   );
 }
@@ -3916,7 +3844,6 @@ function RoutedPage({ route, onNavigate }) {
         <>
           <ResearchProgramOverview />
           <ResearchArtifacts />
-          <ClaimEvidencePipeline />
         </>
       )}
       {route === "/team" && <TeamPage />}
