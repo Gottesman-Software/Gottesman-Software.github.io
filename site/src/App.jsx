@@ -11,24 +11,16 @@ import {
 } from "./analytics.js";
 
 const softwareHeroCode = [
-  [{ type: "comment", text: "# quickstart.py" }],
-  [{ type: "keyword", text: "from" }, { text: " " }, { type: "module", text: "photonic_driver" }, { text: " " }, { type: "keyword", text: "import" }, { text: " " }, { type: "class", text: "Driver" }],
-  [{ text: "" }],
-  [{ text: "circuit = {" }],
-  [{ text: "    " }, { type: "string", text: "\"type\"" }, { text: ": " }, { type: "string", text: "\"photonic_circuit\"" }, { text: "," }],
-  [{ text: "    " }, { type: "string", text: "\"modes\"" }, { text: ": 4," }],
-  [{ text: "    " }, { type: "string", text: "\"operations\"" }, { text: ": [" }],
-  [{ text: "        {" }, { type: "string", text: "\"gate\"" }, { text: ": " }, { type: "string", text: "\"BS\"" }, { text: ", " }, { type: "string", text: "\"modes\"" }, { text: ": [0, 1]}," }],
-  [{ text: "        {" }, { type: "string", text: "\"gate\"" }, { text: ": " }, { type: "string", text: "\"PS\"" }, { text: ", " }, { type: "string", text: "\"mode\"" }, { text: ": 0, " }, { type: "string", text: "\"theta\"" }, { text: ": 0.5}," }],
-  [{ text: "        {" }, { type: "string", text: "\"measure\"" }, { text: ": " }, { type: "string", text: "\"photon_counting\"" }, { text: ", " }, { type: "string", text: "\"modes\"" }, { text: ": [0, 1, 2, 3]}," }],
-  [{ text: "    ]," }],
-  [{ text: "    " }, { type: "string", text: "\"shots\"" }, { text: ": 1000," }],
-  [{ text: "}" }],
-  [{ text: "" }],
-  [{ text: "driver = Driver.load(" }, { type: "string", text: "\"mock\"" }, { text: ")" }],
-  [{ text: "job = driver.compile(circuit)" }],
-  [{ text: "result = driver.run(job)" }],
-  [{ text: "print(result)" }],
+  [{ type: "comment", text: "# install.sh" }],
+  [],
+  [{ type: "comment", text: "# SchroSIM: design, simulate, lay out" }],
+  [{ type: "function", text: "pip" }, { text: " install " }, { type: "string", text: "schrosim" }],
+  [],
+  [{ type: "comment", text: "# LiDMaS+: decode and benchmark" }],
+  [{ type: "function", text: "pip" }, { text: " install " }, { type: "string", text: "lidmas" }],
+  [],
+  [{ type: "comment", text: "# Photon-QDrivers: from a clone of the repository" }],
+  [{ type: "function", text: "pip" }, { text: " install " }, { type: "string", text: '".[emulators]"' }],
 ];
 
 const studioHeroCode = [
@@ -115,6 +107,7 @@ const pageItems = [
     copy:
       "One open-source stack connects SchroSIM, LiDMaS+, and Photon-QDrivers, from circuit definition to replayable decoder runs and validated execution paths.",
     heroCode: softwareHeroCode,
+    heroCodeTitle: "install.sh",
     heroPosition: "right center",
   },
   {
@@ -255,7 +248,7 @@ const stack = [
     name: "Photon-QDrivers",
     role: "Lab and hardware control",
     copy:
-      "A photonic workload driver layer with Python API, validated IR, capability checks, native runtime boundaries, FPGA paths, and hardware adapters.",
+      "A photonic workload driver layer with Python API, validated IR, capability checks, native runtime boundaries, FPGA paths, and vendor SDK adapters.",
     proof: "Emulators, mock/native backends, HAL, Red Pitaya validation path, vendor adapter foundations",
   },
 ];
@@ -265,24 +258,30 @@ const softwareShowcases = [
     name: "SchroSIM",
     eyebrow: "Design and simulation",
     logo: "/assets/software/schrosim-logo.webp",
-    media: "/assets/software/schrosim-ui-preview.gif",
-    mediaAlt: "SchroSIM public UI preview from the project README",
-    mediaCaption: "Actual SchroSIM circuit workspace from the public project interface.",
-    role: "Continuous-variable photonic circuit design, compilation, and simulation.",
+    media: "/assets/software/schrosim-studio.webp",
+    mediaAlt:
+      "SchroSIM Studio in the browser showing the QPP-8 circuit in chip layout view with a completed run",
+    mediaCaption: "SchroSIM Studio in the browser: the QPP-8 circuit in chip layout view.",
+    role: "Continuous-variable photonic circuit design, simulation, and chip layout.",
     summary:
       "Build photonic workloads, check backend policy, and choose model-exact or controlled-approximation simulation paths before hardware access.",
     fit: [
       "Design CV photonic circuits and project-scoped workflows",
       "Compile into backend-aware runtime configuration",
+      "Export GDS chip layouts with in-app foundry rule pre-checks",
       "Inspect failure modes such as unsupported operations, numerical limits, and policy mismatch",
     ],
     boundary:
-      "Open today: public UI, core workflows, documentation, examples, and reproducibility guidance.",
+      "Open today: web Studio, core workflows, documentation, examples, and reproducibility guidance. Layouts use the tool's own geometry and the rule checks are pre-checks; the foundry runs its own.",
     repo: {
       label: "Gottesman-Software/SchroSIM",
       url: "https://github.com/Gottesman-Software/SchroSIM",
     },
+    license: "MIT",
+    install: "pip install schrosim",
+    docs: "https://gottesman-software.github.io/SchroSIM/",
     languages: [
+      { name: "TypeScript", color: "#3178c6" },
       { name: "Swift", color: "#f05138" },
       { name: "Rust", color: "#dea584" },
       { name: "Python", color: "#3572a5" },
@@ -309,6 +308,9 @@ const softwareShowcases = [
       label: "Gottesman-Software/lidmas_cpp",
       url: "https://github.com/Gottesman-Software/lidmas_cpp",
     },
+    license: "MIT",
+    install: "python -m pip install --upgrade lidmas",
+    docs: "https://gottesman-software.github.io/lidmas_cpp/",
     languages: [
       { name: "C++", color: "#f34b7d" },
       { name: "Python", color: "#3572a5" },
@@ -321,7 +323,7 @@ const softwareShowcases = [
     media: "/assets/software/photon-qdrivers-compile-run-flow.png",
     mediaAlt: "Photon-QDrivers compile and run sequence from the public project documentation",
     mediaCaption: "Actual compile-and-run sequence documented in the Photon-QDrivers repository.",
-    role: "A universal driver layer for photonic workloads across emulators, native runtime paths, FPGA boundaries, and hardware adapters.",
+    role: "A driver layer for photonic workloads across emulators, a native runtime, FPGA paths, and vendor SDK adapters.",
     summary:
       "Validate a PhotonicCircuit IR, check backend capabilities, route jobs to the selected target, and normalize results for downstream analysis.",
     fit: [
@@ -335,9 +337,13 @@ const softwareShowcases = [
       label: "Gottesman-Software/photon-qdrivers",
       url: "https://github.com/Gottesman-Software/photon-qdrivers",
     },
+    license: "Apache-2.0",
+    install: 'python -m pip install ".[emulators]"',
+    installNote: "from a clone of the repository",
     languages: [
       { name: "Python", color: "#3572a5" },
       { name: "C++", color: "#f34b7d" },
+      { name: "SystemVerilog", color: "#dae1c2" },
     ],
   },
 ];
@@ -348,8 +354,8 @@ const studioSurfaces = [
     icon: "Sc",
     eyebrow: "Circuit design and simulation",
     status: "Online workbench",
-    image: "/assets/software/schrosim-ui-preview.gif",
-    imageAlt: "Animated SchroSIM Studio desktop interface preview",
+    image: "/assets/software/schrosim-studio.webp",
+    imageAlt: "SchroSIM Studio in the browser showing the QPP-8 circuit in chip layout view",
     copy:
       "Build continuous-variable photonic circuits in the browser: drag ring sources, couplers, MZIs, filters and SNSPDs onto the workspace, edit their parameters, and see the simulation update as you edit.",
     points: [
@@ -617,6 +623,42 @@ const softwareResults = [
 
 const quickStartScripts = [
   {
+    language: "Swift",
+    file: "QuickStart.swift",
+    label: "SchroSIM",
+    summary: "Build a small continuous-variable circuit with SchroSIM's Swift circuit API.",
+    accent: "#f43f5e",
+    code: [
+      [{ type: "comment", text: "// QuickStart.swift" }],
+      [{ type: "keyword", text: "import" }, { text: " " }, { type: "module", text: "SchroSIM" }],
+      [],
+      [{ type: "keyword", text: "let" }, { text: " " }, { type: "variable", text: "circuit" }, { text: " = " }, { type: "keyword", text: "try" }, { text: " " }, { type: "class", text: "Circuit" }, { text: "(" }, { type: "property", text: "modes" }, { text: ": " }, { type: "number", text: "2" }, { text: ")" }],
+      [{ type: "variable", text: "circuit" }, { text: "." }, { type: "function", text: "squeeze" }, { text: "(" }, { type: "property", text: "r" }, { text: ": " }, { type: "number", text: "0.4" }, { text: ", " }, { type: "property", text: "on" }, { text: ": " }, { type: "number", text: "0" }, { text: ")" }],
+      [{ type: "variable", text: "circuit" }, { text: "." }, { type: "function", text: "beamSplitter" }, { text: "(" }, { type: "property", text: "theta" }, { text: ": " }, { type: "number", text: "0.785" }, { text: ", " }, { type: "number", text: "0" }, { text: ", " }, { type: "number", text: "1" }, { text: ")" }],
+      [{ type: "variable", text: "circuit" }, { text: "." }, { type: "function", text: "measureHomodyne" }, { text: "(" }, { type: "property", text: "mode" }, { text: ": " }, { type: "number", text: "0" }, { text: ", " }, { type: "property", text: "theta" }, { text: ": " }, { type: "number", text: "0.0" }, { text: ")" }],
+      [],
+      [{ type: "keyword", text: "let" }, { text: " " }, { type: "variable", text: "result" }, { text: " = " }, { type: "keyword", text: "try" }, { text: " " }, { type: "class", text: "Simulator" }, { text: "." }, { type: "function", text: "runAndMeasure" }, { text: "(" }, { type: "variable", text: "circuit" }, { text: ")" }],
+      [{ type: "function", text: "print" }, { text: "(" }, { type: "string", text: '"measurements:"' }, { text: ", " }, { type: "variable", text: "result" }, { text: "." }, { type: "property", text: "measurements" }, { text: "." }, { type: "property", text: "count" }, { text: ")" }],
+    ],
+  },
+  {
+    language: "Shell",
+    file: "quickstart.sh",
+    label: "LiDMaS+",
+    summary: "Install the LiDMaS+ command-line tool from PyPI and run its built-in smoke check.",
+    accent: "#a78bfa",
+    code: [
+      [{ type: "comment", text: "# quickstart.sh" }],
+      [{ type: "function", text: "python" }, { text: " -m pip install --upgrade " }, { type: "string", text: "lidmas" }],
+      [],
+      [{ type: "comment", text: "# list the available commands" }],
+      [{ type: "function", text: "lidmas" }, { text: " --help" }],
+      [],
+      [{ type: "comment", text: "# run a quick smoke check" }],
+      [{ type: "function", text: "lidmas" }, { text: " --smoke" }],
+    ],
+  },
+  {
     language: "Python",
     file: "quickstart.py",
     label: "Photon-QDrivers",
@@ -641,57 +683,6 @@ const quickStartScripts = [
       [{ type: "variable", text: "job" }, { text: " = " }, { type: "variable", text: "driver" }, { text: "." }, { type: "function", text: "compile" }, { text: "(" }, { type: "variable", text: "circuit" }, { text: ")" }],
       [{ type: "variable", text: "result" }, { text: " = " }, { type: "variable", text: "driver" }, { text: "." }, { type: "function", text: "run" }, { text: "(" }, { type: "variable", text: "job" }, { text: ")" }],
       [{ type: "function", text: "print" }, { text: "(" }, { type: "variable", text: "result" }, { text: ")" }],
-    ],
-  },
-  {
-    language: "C++",
-    file: "quickstart.cpp",
-    label: "Native runtime",
-    summary: "Submit a typed RuntimeJob through the Photon-QDrivers C++ runtime boundary.",
-    accent: "#f97316",
-    code: [
-      [{ type: "comment", text: "// quickstart.cpp" }],
-      [{ type: "keyword", text: "#include" }, { text: " " }, { type: "string", text: '"photon_qdrivers/runtime.hpp"' }],
-      [{ type: "keyword", text: "#include" }, { text: " " }, { type: "string", text: '"photon_qdrivers/types.hpp"' }],
-      [{ type: "keyword", text: "#include" }, { text: " " }, { type: "string", text: '<iostream>' }],
-      [],
-      [{ type: "keyword", text: "using" }, { text: " " }, { type: "keyword", text: "namespace" }, { text: " " }, { type: "module", text: "photon_qdrivers" }, { text: ";" }],
-      [],
-      [{ type: "keyword", text: "int" }, { text: " " }, { type: "function", text: "main" }, { text: "() {" }],
-      [{ text: "    " }, { type: "class", text: "Runtime" }, { text: " " }, { type: "variable", text: "runtime" }, { text: ";" }],
-      [{ text: "    " }, { type: "variable", text: "runtime" }, { text: "." }, { type: "function", text: "initialize" }, { text: "();" }],
-      [],
-      [{ text: "    " }, { type: "class", text: "RuntimeJob" }, { text: " " }, { type: "variable", text: "job" }, { text: ";" }],
-      [{ text: "    " }, { type: "variable", text: "job" }, { text: "." }, { type: "property", text: "job_id" }, { text: " = " }, { type: "string", text: '"quickstart-001"' }, { text: ";" }],
-      [{ text: "    " }, { type: "variable", text: "job" }, { text: "." }, { type: "property", text: "circuit_ir" }, { text: " = " }, { type: "string", text: 'R"({"type":"photonic_circuit","modes":2})"' }, { text: ";" }],
-      [{ text: "    " }, { type: "variable", text: "job" }, { text: "." }, { type: "property", text: "modes" }, { text: " = " }, { type: "number", text: "2" }, { text: ";" }],
-      [{ text: "    " }, { type: "variable", text: "job" }, { text: "." }, { type: "property", text: "shots" }, { text: " = " }, { type: "number", text: "1024" }, { text: ";" }],
-      [{ text: "    " }, { type: "variable", text: "job" }, { text: "." }, { type: "property", text: "operations" }, { text: " = {" }, { type: "string", text: '"BS"' }, { text: ", " }, { type: "string", text: '"PS"' }, { text: ", " }, { type: "string", text: '"photon_counting"' }, { text: "};" }],
-      [],
-      [{ text: "    " }, { type: "variable", text: "runtime" }, { text: "." }, { type: "function", text: "submit_job" }, { text: "(" }, { type: "variable", text: "job" }, { text: ");" }],
-      [{ text: "    " }, { type: "keyword", text: "auto" }, { text: " " }, { type: "variable", text: "result" }, { text: " = " }, { type: "variable", text: "runtime" }, { text: "." }, { type: "function", text: "read_result" }, { text: "(" }, { type: "variable", text: "job" }, { text: "." }, { type: "property", text: "job_id" }, { text: ");" }],
-      [{ text: "    " }, { type: "module", text: "std" }, { text: "::" }, { type: "variable", text: "cout" }, { text: " << " }, { type: "function", text: "to_string" }, { text: "(" }, { type: "variable", text: "result" }, { text: "." }, { type: "property", text: "status" }, { text: ") << " }, { type: "string", text: '"\\n"' }, { text: ";" }],
-      [{ text: "    " }, { type: "variable", text: "runtime" }, { text: "." }, { type: "function", text: "shutdown" }, { text: "();" }],
-      [{ text: "}" }],
-    ],
-  },
-  {
-    language: "Swift",
-    file: "QuickStart.swift",
-    label: "SchroSIM",
-    summary: "Build a small continuous-variable circuit with SchroSIM's Swift circuit API.",
-    accent: "#f43f5e",
-    code: [
-      [{ type: "comment", text: "// QuickStart.swift" }],
-      [{ type: "keyword", text: "import" }, { text: " " }, { type: "module", text: "SchroSIM" }],
-      [],
-      [{ type: "keyword", text: "let" }, { text: " " }, { type: "variable", text: "circuit" }, { text: " = " }, { type: "keyword", text: "try" }, { text: " " }, { type: "class", text: "Circuit" }, { text: "(" }, { type: "property", text: "modes" }, { text: ": " }, { type: "number", text: "2" }, { text: ")" }],
-      [{ type: "variable", text: "circuit" }, { text: "." }, { type: "function", text: "squeeze" }, { text: "(" }, { type: "property", text: "r" }, { text: ": " }, { type: "number", text: "0.4" }, { text: ", " }, { type: "property", text: "on" }, { text: ": " }, { type: "number", text: "0" }, { text: ")" }],
-      [{ type: "variable", text: "circuit" }, { text: "." }, { type: "function", text: "beamSplitter" }, { text: "(" }, { type: "property", text: "theta" }, { text: ": " }, { type: "number", text: "0.785" }, { text: ", " }, { type: "number", text: "0" }, { text: ", " }, { type: "number", text: "1" }, { text: ")" }],
-      [{ type: "variable", text: "circuit" }, { text: "." }, { type: "function", text: "measureHomodyne" }, { text: "(" }, { type: "property", text: "mode" }, { text: ": " }, { type: "number", text: "0" }, { text: ", " }, { type: "property", text: "theta" }, { text: ": " }, { type: "number", text: "0.0" }, { text: ")" }],
-      [],
-      [{ type: "keyword", text: "let" }, { text: " " }, { type: "variable", text: "result" }, { text: " = " }, { type: "keyword", text: "try" }, { text: " " }, { type: "class", text: "Simulator" }, { text: "." }, { type: "function", text: "runAndMeasure" }, { text: "(" }, { type: "variable", text: "circuit" }, { text: ")" }],
-      [{ type: "function", text: "print" }, { text: "(" }, { type: "string", text: '"measurements:"' }, { text: ", " }, { type: "variable", text: "result" }, { text: "." }, { type: "property", text: "measurements" }, { text: "." }, { type: "property", text: "count" }, { text: ")" }],
     ],
   },
 ];
@@ -909,8 +900,8 @@ const researchAgenda = [
       "Photonic circuit studies are often tied to simulator-specific models, making designs difficult to move, compare, and reproduce across compute backends.",
     objective:
       "Provide a hardware-agnostic circuit workflow that exposes assumptions, validates backend policy, and produces reproducible simulator-ready workloads.",
-    image: "/assets/software/schrosim-ui-preview.gif",
-    imageAlt: "Actual SchroSIM circuit simulation workspace",
+    image: "/assets/software/schrosim-studio.webp",
+    imageAlt: "SchroSIM Studio in the browser showing the QPP-8 circuit in chip layout view",
   },
   {
     signal: "DECODE",
@@ -2219,7 +2210,7 @@ function PageHero({ page }) {
               <span className="code-window-control minimize" />
               <span className="code-window-control zoom" />
             </span>
-            <span>quickstart.py</span>
+            <span>{page.heroCodeTitle || "quickstart.py"}</span>
           </div>
           <pre>
             {page.heroCode.map((line, lineIndex) => (
@@ -2296,26 +2287,47 @@ function SoftwareImportantResults() {
   );
 }
 
-function SoftwareMeta({ repo, languages }) {
+function SoftwareMeta({ repo, languages, license, install, installNote, docs }) {
   return (
-    <div className="software-meta" aria-label={`${repo.label} repository and languages`}>
-      <a className="software-repo-link" href={repo.url} target="_blank" rel="noreferrer">
-        <SocialIcon icon="github" />
-        <span>{repo.label}</span>
-      </a>
-      <div className="software-language-list" aria-label="Languages used">
-        {languages.map((language) => (
-          <span className="software-language-chip" key={language.name}>
-            <span
-              className="software-language-dot"
-              style={{ "--language-color": language.color }}
-              aria-hidden="true"
-            />
-            {language.name}
-          </span>
-        ))}
+    <>
+      <div className="software-meta" aria-label={`${repo.label} repository and languages`}>
+        <a className="software-repo-link" href={repo.url} target="_blank" rel="noreferrer">
+          <SocialIcon icon="github" />
+          <span>{repo.label}</span>
+        </a>
+        <div className="software-language-list" aria-label="Languages used">
+          {languages.map((language) => (
+            <span className="software-language-chip" key={language.name}>
+              <span
+                className="software-language-dot"
+                style={{ "--language-color": language.color }}
+                aria-hidden="true"
+              />
+              {language.name}
+            </span>
+          ))}
+        </div>
       </div>
-    </div>
+      <div className="software-facts">
+        {install && (
+          <p className="software-install">
+            <code>{install}</code>
+            {installNote && <span>{installNote}</span>}
+          </p>
+        )}
+        <p className="software-links">
+          {license && <span>{license} licence</span>}
+          <a href={`${repo.url}/releases/latest`} target="_blank" rel="noreferrer">
+            Latest release
+          </a>
+          {docs && (
+            <a href={docs} target="_blank" rel="noreferrer">
+              Documentation
+            </a>
+          )}
+        </p>
+      </div>
+    </>
   );
 }
 
@@ -2324,10 +2336,10 @@ function SoftwareQuickStartFolder() {
     <section className="section quickstart-section">
       <div className="section-heading compact">
         <p className="eyebrow">Quick Start</p>
-        <h2>Try the APIs.</h2>
+        <h2>Try each tool.</h2>
         <p>
-          Three small entry points show the Python driver API, C++ runtime boundary, and a Swift
-          SchroSIM circuit path.
+          One small entry point per tool: a SchroSIM circuit in Swift, the LiDMaS+ command line,
+          and the Photon-QDrivers Python API.
         </p>
       </div>
       <div className="quickstart-folder">
@@ -2337,7 +2349,7 @@ function SoftwareQuickStartFolder() {
             <span className="code-window-control minimize" />
             <span className="code-window-control zoom" />
           </span>
-          <span>gottesman-software/quickstarts</span>
+          <span>quick start</span>
         </div>
         <div className="quickstart-body">
           <aside className="quickstart-sidebar" aria-label="Quick start files">
@@ -2447,7 +2459,14 @@ function SoftwarePage() {
               ))}
             </ul>
             <p className="software-boundary">{tool.boundary}</p>
-            <SoftwareMeta repo={tool.repo} languages={tool.languages} />
+            <SoftwareMeta
+              repo={tool.repo}
+              languages={tool.languages}
+              license={tool.license}
+              install={tool.install}
+              installNote={tool.installNote}
+              docs={tool.docs}
+            />
           </div>
         </section>
       ))}

@@ -382,7 +382,7 @@ h3 {
   top: 50%;
   right: clamp(18px, 5vw, 84px);
   z-index: -2;
-  width: min(48vw, 760px);
+  width: min(36vw, 540px);
   max-height: min(72%, 430px);
   overflow: hidden;
   transform: translateY(-50%) rotate(-1.2deg);
@@ -619,15 +619,48 @@ h3 {
 }
 
 .software-preview {
-  margin-top: 18px;
+  position: relative;
+  z-index: 1;
+  margin: clamp(-44px, -3vw, -22px) clamp(14px, 3vw, 36px) 0;
   overflow: hidden;
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  border-radius: 10px;
   background: var(--black);
+  box-shadow:
+    0 34px 70px rgba(2, 6, 23, 0.38),
+    0 10px 22px rgba(2, 6, 23, 0.26);
+  animation: software-preview-float 7s ease-in-out infinite;
+}
+
+.software-showcase:nth-of-type(odd) .software-preview {
+  animation-delay: -3.5s;
 }
 
 .software-preview img {
+  display: block;
   width: 100%;
-  aspect-ratio: 16 / 9;
-  object-fit: contain;
+  height: auto;
+}
+
+.software-logo-band {
+  padding-bottom: clamp(44px, 5vw, 70px);
+}
+
+@keyframes software-preview-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-9px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .software-preview {
+    animation: none;
+  }
 }
 
 .software-preview figcaption {
@@ -691,6 +724,57 @@ h3 {
   gap: 12px;
   align-items: center;
   margin-top: 18px;
+}
+
+.software-facts {
+  display: grid;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.software-install {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin: 0;
+}
+
+.software-install code {
+  border: 1px solid #0b1220;
+  background: #0b1220;
+  padding: 8px 12px;
+  color: #e2e8f0;
+  font-family: "Roboto Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.software-install code::before {
+  color: #22d3ee;
+  content: "$ ";
+}
+
+.software-install span {
+  color: #64748b;
+  font-size: 13px;
+}
+
+.software-copy-panel p.software-links:not(.eyebrow),
+.software-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin: 0;
+  color: #475569;
+  font-size: 14px;
+}
+
+.software-links a {
+  color: #0e7490;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .software-repo-link {
@@ -6553,4 +6637,8 @@ h3 {
   font: inherit;
   font-size: 13px;
   font-weight: 700;
+}
+
+.page-hero.has-code .page-hero-inner > p:not(.eyebrow) {
+  max-width: 600px;
 }
