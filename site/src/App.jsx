@@ -124,13 +124,9 @@ const pageItems = [
     label: "Lab",
     path: "/lab",
     eyebrow: "Prototype Lab",
-    title: "Test control paths before optical hardware.",
+    title: "Three tools, three ways into the lab.",
     copy:
-      "The Lab program connects SchroSIM designs, LiDMaS+ replay, and Photon-QDrivers bench measurements. Equipment shown below is reference hardware for planned validation, not current inventory.",
-    heroImage: "/assets/headers/lab-voltera-vone.webp",
-    heroVideo: "/assets/headers/VOneAnatomyDispenserOverview.mp4",
-    heroPlaybackRate: 0.45,
-    heroPosition: "right center",
+      "SchroSIM layouts go to open fabrication runs and 3D prints. LiDMaS+ replays open hardware data. Photon-QDrivers tests control paths on a Red Pitaya board. Each path says what works today and what is still planned.",
   },
   {
     label: "Research",
@@ -1052,172 +1048,97 @@ const labSteps = [
 ];
 
 const labAssets = {
-  volteraVone: "/assets/headers/lab-voltera-vone.webp",
+  schrosimLayout: "/assets/home/schrosim-chip-layout.webp",
+  lidmasOpenData: "/assets/lab/lidmas-open-data-sources.svg",
   redPitaya: "/assets/lab/red-pitaya-stemlab-125-14.png",
-  artyA7: "/assets/lab/digilent-arty-a7.png",
-  kriaKv260: "/assets/lab/amd-kria-kv260.jpg",
-  eclypseZ7: "/assets/lab/digilent-eclypse-z7.jpg",
 };
 
-const prototypingSteps = [
-  "Export circuit and control-board geometry from SchroSIM studies",
-  "Fabricate and revise conductive PCB prototypes on a Voltera V-One workflow",
-  "Measure routing, impedance, connector, and control-signal behavior on the bench",
-  "Package Gerbers, fixture notes, test logs, and revision history for lab partners",
+const labWorkstreams = [
+  {
+    id: "schrosim",
+    eyebrow: "SchroSIM · openEBL and STL",
+    title: "Lay out a chip, check the rules, send it to an open run.",
+    copy:
+      "SchroSIM has a layout process for the SiEPIC openEBL electron-beam runs (220 nm silicon, passive). The same layout also exports as an STL relief model for a 3D printer, so a design can be held and discussed before any chip comes back.",
+    status:
+      "The openEBL process, the rule check, and the GDS and STL exports are in SchroSIM today. No chip has been submitted to a run yet, and the STL is tested for closed surfaces, not on a printer.",
+    steps: [
+      "Design the circuit in SchroSIM Studio and pick the SiEPIC openEBL process",
+      "Run the foundry rule check in the app; the tests compare it with KLayout's engine",
+      "Export the GDS for an openEBL run and place the kit's grating couplers by hand",
+      "Export the STL relief model and 3D-print the layout for teaching and review",
+    ],
+    handoff: "GDS layout, rule-check result, STL model",
+    link: { label: "SchroSIM documentation", href: "https://gottesman-software.github.io/SchroSIM/" },
+  },
+  {
+    id: "lidmas",
+    eyebrow: "LiDMaS+ · Open hardware data",
+    title: "Replay public hardware data through the decoders.",
+    copy:
+      "Hardware data under NDA cannot be published or rerun by anyone else. The LiDMaS+ lab works from open datasets instead, starting with Xanadu's public Aurora, QCA, and GKP data.",
+    status:
+      "Done once: 4,108 replay lines from Xanadu public datasets, reported in arXiv:2604.15389. Other open datasets follow the same path.",
+    steps: [
+      "Download a public hardware dataset",
+      "Convert each record into one normalized decoder request line (NDJSON)",
+      "Replay the same requests through MWPM, union-find, BP, and neural-MWPM decoders",
+      "Compare the outcomes with decoder, seed, and run identity recorded",
+    ],
+    handoff: "Request and response NDJSON, decoder comparison tables",
+    link: { label: "Read the replay study", href: "https://arxiv.org/abs/2604.15389" },
+  },
+  {
+    id: "qdrivers",
+    eyebrow: "Photon-QDrivers · Red Pitaya",
+    title: "Test timing and counting on one board before any optics.",
+    copy:
+      "Red Pitaya STEMlab 125-14 is the one board the project targets. A digital loopback, one output pin jumpered to one input pin, tests command timing and coincidence counting without optical hardware.",
+    status:
+      "The firmware target, the register contract, and the loopback procedure are in the repository. Board measurements are still under investigation; the photo is the vendor's.",
+    steps: [
+      "Serialize host commands into a validated workload",
+      "Run the SystemVerilog control and counter logic in an RTL testbench",
+      "Send the same commands to the Red Pitaya profile and loop a pulse back",
+      "Read back the counts and compare them with the RTL reference",
+    ],
+    handoff: "Command and result frames, RTL parity report, version record",
+    link: {
+      label: "Red Pitaya target notes",
+      href: "https://github.com/Gottesman-Software/photon-qdrivers/tree/main/fpga/red_pitaya",
+    },
+  },
 ];
 
-const qdriverValidationSteps = [
-  "Serialize host commands into a validated workload contract",
-  "Generate DAC/GPIO timing patterns for prototype control paths",
-  "Capture detector or emulator events through ADC/digital inputs",
-  "Count coincidence windows and latency/jitter envelopes",
-  "Replay results into LiDMaS+ before promotion to partner labs",
-];
-
-const qdriverHardwareOptions = [
-  {
-    label: "Primary reference target",
-    name: "Red Pitaya STEMlab 125-14",
-    image: labAssets.redPitaya,
-    source: "https://redpitaya.com/stemlab-125-14/",
-    alt: "Red Pitaya STEMlab 125-14 board",
-    copy:
-      "Reference target for pulse generation, detector-pulse emulation, readout tests, and coincidence-counter validation.",
-    specs: ["Zynq 7010", "2 RF inputs / 2 RF outputs", "125 MS/s, 14-bit ADC/DAC", "Ethernet, Wi-Fi option, digital IO"],
-  },
-  {
-    label: "Alternative · RTL validation",
-    name: "Digilent Arty A7-100T",
-    image: labAssets.artyA7,
-    source: "https://digilent.com/shop/arty-a7-100t-artix-7-fpga-development-board/",
-    alt: "Digilent Arty A7-100T FPGA development board",
-    copy:
-      "Lower-cost FPGA option for GPIO scheduling, counter logic, timing fixtures, and board tests.",
-    specs: ["Artix-7 FPGA", "256MB DDR3L", "JTAG and Quad-SPI programming", "Counter and GPIO timing validation"],
-  },
-  {
-    label: "Alternative · host runtime",
-    name: "AMD Kria KV260",
-    image: labAssets.kriaKv260,
-    source: "https://www.amd.com/en/products/system-on-modules/kria/k26/kv260-vision-starter-kit.html",
-    alt: "AMD Kria KV260 Vision AI Starter Kit board",
-    copy:
-      "Linux-plus-FPGA option for transport, Ethernet or USB integration, and host orchestration.",
-    specs: ["Zynq UltraScale+ MPSoC", "4 GB DDR", "1 Gb Ethernet", "USB 3.0 / 2.0"],
-  },
-  {
-    label: "Alternative · instrumentation",
-    name: "Digilent Eclypse Z7",
-    image: labAssets.eclypseZ7,
-    source: "https://digilent.com/shop/eclypse-z7/",
-    alt: "Digilent Eclypse Z7 modular instrumentation board",
-    copy:
-      "Instrumentation-oriented option when modular ADC, DAC, scope, AWG, or digitizer expansion is needed.",
-    specs: ["Zynq-7000", "2 SYZYGY/Zmod ports", "Gigabit Ethernet", "Zmod Scope, AWG, Digitizer support"],
-  },
-];
-
-const labValidationLadder = [
-  {
-    step: "01",
-    title: "Contract emulator",
-    copy: "Run the same PhotonicCircuit shape through mock and emulator backends to validate schema, capability checks, and normalized results.",
-  },
-  {
-    step: "02",
-    title: "File mailbox",
-    copy: "Use command and result files as the first hardware-like transport so runtime frames can be inspected without a board attached.",
-  },
-  {
-    step: "03",
-    title: "RTL testbench",
-    copy: "Exercise portable pulse scheduling, detector readout, and coincidence-counter logic before a physical bench loop is introduced.",
-  },
-  {
-    step: "04",
-    title: "Red Pitaya loopback",
-    copy: "Route native runtime commands to a board profile and read back controlled pulse or detector-emulator responses.",
-  },
-  {
-    step: "05",
-    title: "Detector-emulator bench",
-    copy: "Drive repeatable electrical pulses into capture logic and compare event timing against the expected coincidence window.",
-  },
-  {
-    step: "06",
-    title: "Partner optical lab",
-    copy: "Promote only validated command, timing, capture, and replay artifacts into a collaborator environment with real optical hardware.",
-  },
-];
+const redPitayaBoard = {
+  label: "Board under investigation",
+  name: "Red Pitaya STEMlab 125-14",
+  image: labAssets.redPitaya,
+  source: "https://redpitaya.com/stemlab-125-14/",
+  alt: "Red Pitaya STEMlab 125-14 board",
+  copy: "One board configuration, one jumper, one measured digital loopback.",
+  specs: ["Zynq 7010", "125 MHz fabric clock, 8 ns tick", "Digital loopback on two IO pins"],
+};
 
 const labProofBoundaries = [
   {
-    title: "This bench can prove",
+    title: "The lab can show",
     items: [
-      "Host command serialization reaches a board-facing transport.",
-      "Pulse schedules, detector capture, and coincidence windows are measurable.",
-      "Result buffers can be read back and converted into decoder-ready artifacts.",
-      "Emulator and bench results can share a comparable schema and replay path.",
+      "A SchroSIM layout passes the openEBL rule check and exports as GDS and STL.",
+      "LiDMaS+ decoders give reproducible outcomes on public hardware data.",
+      "Photon-QDrivers commands reach a board and come back with the expected counts.",
+      "Every result carries a label: simulated, open-data replay, loopback, or partner lab.",
     ],
   },
   {
-    title: "This bench cannot prove alone",
+    title: "The lab cannot show alone",
     items: [
       "It is not a complete photonic quantum computer.",
-      "It does not prove optical advantage or full photonic hardware access.",
-      "It does not replace calibrated sources, modulators, detectors, or partner lab instrumentation.",
-      "It should not turn simulated or loopback results into hardware claims without labels.",
+      "A rule-clean layout is not a working chip until a run has been measured.",
+      "Open-data replay is not live decoding on a running machine.",
+      "A loopback does not replace calibrated sources, modulators, and detectors.",
     ],
   },
-];
-
-const firstBenchProtocol = [
-  "Select the Red Pitaya board profile and record firmware, runtime, and host versions.",
-  "Load a known pulse schedule from a validated Photon-QDrivers RuntimeJob fixture.",
-  "Emit DAC/GPIO pulse patterns into a loopback, detector emulator, or instrumented channel.",
-  "Capture detector events through ADC thresholding or digital inputs with a fixed coincidence window.",
-  "Read back result frames through the mailbox contract and compare counts against the expected fixture.",
-  "Export NDJSON or table artifacts for LiDMaS+ replay with decoder choice, seed, and run identity attached.",
-  "Label the result as simulated, loopback bench, detector-emulator bench, or partner-lab measurement.",
-];
-
-const measurementTargets = [
-  {
-    name: "Command latency",
-    target: "submit-to-ack and submit-to-result timing envelope",
-    artifact: "runtime timing log",
-  },
-  {
-    name: "Pulse jitter",
-    target: "edge placement variation across repeated schedules",
-    artifact: "scope or logic-analyzer capture",
-  },
-  {
-    name: "Detector window",
-    target: "threshold, holdoff, and coincidence-window behavior",
-    artifact: "event stream and counter table",
-  },
-  {
-    name: "Buffer depth",
-    target: "maximum result frames before loss or timeout",
-    artifact: "transport stress log",
-  },
-  {
-    name: "Replay integrity",
-    target: "bench result converts into deterministic LiDMaS+ replay input",
-    artifact: "decoder request and response bundle",
-  },
-];
-
-const labArtifactBundle = [
-  "PhotonicCircuit or RuntimeJob fixture",
-  "Backend capability profile",
-  "Mailbox command and result frames",
-  "Board, firmware, runtime, and host versions",
-  "Scope, logic-analyzer, or ADC capture evidence",
-  "Coincidence-counter table",
-  "LiDMaS+ replay key and decoder responses",
-  "Claim label: simulated, loopback, bench, or partner-lab",
 ];
 
 const teamLeadership = [
@@ -2877,55 +2798,16 @@ function LabRoadmap() {
   );
 }
 
-function LidmasReplayMedia() {
-  return (
-    <figure className="lidmas-replay-media">
-      <img
-        src="/assets/lab/lidmas-control-plane-replay.gif"
-        alt="Animated view of the actual LiDMaS+ control-plane interface"
-        loading="lazy"
-      />
-      <figcaption>
-        Actual LiDMaS+ control-plane preview from the public project interface. The full UI remains
-        in active development.
-      </figcaption>
-    </figure>
-  );
-}
-
-function LabValidationLadder() {
-  return (
-    <section className="section lab-ladder-section">
-      <div className="section-heading compact">
-        <p className="eyebrow">Validation Path</p>
-        <h2>Promote evidence one controlled step at a time.</h2>
-        <p>
-          Each stage produces an inspectable artifact before the next environment is trusted.
-        </p>
-      </div>
-      <div className="lab-ladder-track">
-        {labValidationLadder.map((item) => (
-          <article className="lab-ladder-card" key={item.step}>
-            <span>{item.step}</span>
-            <h3>{item.title}</h3>
-            <p>{item.copy}</p>
-          </article>
-        ))}
-      </div>
-    </section>
-  );
-}
-
 function LabProofBoundary() {
   return (
     <section className="section lab-proof-section">
       <div className="lab-proof-grid">
         <div className="lab-proof-copy">
           <p className="eyebrow cyan">Proof Boundary</p>
-          <h2>What the bench can and cannot prove.</h2>
+          <h2>What the lab can and cannot show.</h2>
           <p>
-            Bench evidence covers control and measurement paths. Optical-hardware claims still
-            depend on calibrated equipment and a collaborating lab.
+            Each path produces evidence about software, layouts, and control signals.
+            Optical-hardware claims still depend on calibrated equipment and a collaborating lab.
           </p>
         </div>
         <div className="lab-proof-panels">
@@ -2945,175 +2827,119 @@ function LabProofBoundary() {
   );
 }
 
-function FirstBenchProtocol() {
-  return (
-    <section className="section bench-protocol-section">
-      <div className="section-heading compact">
-        <p className="eyebrow">Bench Protocol</p>
-        <h2>One loopback run. One replayable artifact.</h2>
-        <p>
-          A valid run records command, timing, capture, and replay evidence under a clear claim label.
-        </p>
-      </div>
-      <div className="bench-protocol-board">
-        {firstBenchProtocol.map((step, index) => (
-          <article className="bench-protocol-step" key={step}>
-            <span>{String(index + 1).padStart(2, "0")}</span>
-            <p>{step}</p>
-          </article>
-        ))}
-      </div>
-    </section>
-  );
-}
+function LabMedia({ id }) {
+  if (id === "schrosim") {
+    return (
+      <figure className="lab-media-panel">
+        <img
+          src={labAssets.schrosimLayout}
+          alt="SchroSIM chip layout view of a multi-mode photonic circuit"
+          loading="lazy"
+        />
+        <figcaption>
+          SchroSIM chip layout view. A layout exports as GDS for a fabrication run and as STL for a
+          3D printer.
+        </figcaption>
+      </figure>
+    );
+  }
 
-function LabMeasurementArtifacts() {
+  if (id === "lidmas") {
+    return (
+      <figure className="lidmas-replay-media">
+        <img
+          src={labAssets.lidmasOpenData}
+          alt="Diagram of Xanadu Aurora, QCA, and GKP public data converted into one decoder request format and replayed through four decoders"
+          loading="lazy"
+        />
+        <figcaption>
+          Open-data replay path of the LiDMaS+ study: three public data forms, one request format,
+          four decoders.
+        </figcaption>
+      </figure>
+    );
+  }
+
   return (
-    <section className="section lab-artifact-section">
-      <div className="lab-artifact-grid">
-        <div className="lab-measurement-panel">
-          <p className="eyebrow">Evidence Captured</p>
-          <h2>Measure the system, not the demo.</h2>
-          <div className="measurement-table">
-            {measurementTargets.map((item) => (
-              <article className="measurement-row" key={item.name}>
-                <h3>{item.name}</h3>
-                <p>{item.target}</p>
-                <span>{item.artifact}</span>
-              </article>
-            ))}
+    <div className="qdriver-board-stack">
+      <article className="qdriver-board-card is-primary">
+        <a
+          className="qdriver-board-image"
+          href={redPitayaBoard.source}
+          target="_blank"
+          rel="noreferrer"
+          aria-label={`${redPitayaBoard.name} vendor page`}
+        >
+          <img src={redPitayaBoard.image} alt={redPitayaBoard.alt} loading="lazy" />
+        </a>
+        <div className="qdriver-board-copy">
+          <div className="qdriver-board-kicker">
+            <span>{redPitayaBoard.label}</span>
+            <a href={redPitayaBoard.source} target="_blank" rel="noreferrer">
+              Vendor page
+            </a>
           </div>
-        </div>
-        <div className="artifact-bundle-panel">
-          <p className="eyebrow cyan">Artifact Bundle</p>
-          <h2>Hand off evidence, not just a result.</h2>
+          <h3>{redPitayaBoard.name}</h3>
+          <p>{redPitayaBoard.copy}</p>
           <ul>
-            {labArtifactBundle.map((item) => (
-              <li key={item}>{item}</li>
+            {redPitayaBoard.specs.map((spec) => (
+              <li key={spec}>{spec}</li>
             ))}
           </ul>
         </div>
-      </div>
-    </section>
+      </article>
+    </div>
   );
 }
 
 function LabPage() {
   return (
     <>
+      {labWorkstreams.map((stream, index) => (
+        <section
+          className={index % 2 === 1 ? "lab-workstream dark" : "lab-workstream"}
+          id={`lab-${stream.id}`}
+          key={stream.id}
+        >
+          <div className="lab-workstream-copy">
+            <p className={index % 2 === 1 ? "eyebrow cyan" : "eyebrow"}>{stream.eyebrow}</p>
+            <h2>{stream.title}</h2>
+            <p>{stream.copy}</p>
+            <p className="lab-stage-note">
+              <strong>Where it stands:</strong> {stream.status}
+            </p>
+            <ol className="lab-step-list">
+              {stream.steps.map((step) => (
+                <li key={step}>{step}</li>
+              ))}
+            </ol>
+            <p className="lab-handoff">
+              <strong>Hands off:</strong> {stream.handoff}.{" "}
+              <a href={stream.link.href} target="_blank" rel="noreferrer">
+                {stream.link.label} <span aria-hidden="true">↗</span>
+              </a>
+            </p>
+          </div>
+          <LabMedia id={stream.id} />
+        </section>
+      ))}
+
+      <LabProofBoundary />
+
       <section className="lab-benchmark-callout" aria-labelledby="benchmark-observatory-title">
         <div>
           <p className="eyebrow">Research benchmarks &amp; validation</p>
           <h2 id="benchmark-observatory-title">Compare every target with published evidence.</h2>
           <p>
             The Benchmark Observatory separates literature baselines, proposed acceptance criteria,
-            pending measurements, and reproducibly verified results across Photon-QDrivers,
-            LiDMaS+, and SchroSIM.
+            pending measurements, and reproducibly verified results across SchroSIM, LiDMaS+, and
+            Photon-QDrivers.
           </p>
         </div>
         <a className="lab-benchmark-link" href="/benchmarks/">
           Open Benchmark Observatory <span aria-hidden="true">↗</span>
         </a>
       </section>
-
-      <section className="lab-workstream">
-        <div className="lab-workstream-copy">
-          <p className="eyebrow">Reference workflow · SchroSIM &rarr; Voltera V-One</p>
-          <h2>Turn circuit studies into bench-ready electronics.</h2>
-          <p>
-            The proposed workflow translates SchroSIM studies into routing boards, fixtures,
-            control traces, and adapter circuits for evaluation before longer fabrication cycles.
-          </p>
-          <p className="lab-stage-note">
-            <strong>Current stage:</strong> reference architecture and planned validation. Product
-            images show target equipment, not Gottesman Software inventory.
-          </p>
-          <ol className="lab-step-list">
-            {prototypingSteps.map((step) => (
-              <li key={step}>{step}</li>
-            ))}
-          </ol>
-        </div>
-        <figure className="lab-media-panel">
-          <img
-            src={labAssets.volteraVone}
-            alt="Voltera V-One desktop PCB printer"
-            loading="lazy"
-          />
-          <figcaption>
-            Vendor reference image of the Voltera V-One. Target workflow; no current-inventory claim.
-          </figcaption>
-        </figure>
-      </section>
-
-      <LabValidationLadder />
-      <LabProofBoundary />
-
-      <section className="lab-workstream dark">
-        <div className="lab-workstream-copy">
-          <p className="eyebrow cyan">LiDMaS+ · Replay Evidence</p>
-          <h2>Connect measured errors to reproducible decoder outcomes.</h2>
-          <p>
-            Each physical-error model or measured syndrome stream should map to one replayable
-            logical-error estimate, preserving decoder choice, seed, code distance, loss model, and
-            run identity.
-          </p>
-        </div>
-        <LidmasReplayMedia />
-      </section>
-
-      <section className="lab-workstream">
-        <div className="lab-workstream-copy">
-          <p className="eyebrow">Reference workflow · Photon-QDrivers &rarr; Red Pitaya</p>
-          <h2>Test timing and readout before an optical-lab handoff.</h2>
-          <p>
-            Red Pitaya STEMlab 125-14 is the primary reference target for pulse generation,
-            detector emulation, readout tests, and coincidence counting. The additional boards are
-            alternative vendor references, not owned equipment.
-          </p>
-          <ol className="lab-step-list">
-            {qdriverValidationSteps.map((step) => (
-              <li key={step}>{step}</li>
-            ))}
-          </ol>
-        </div>
-        <div className="qdriver-board-stack">
-          {qdriverHardwareOptions.map((board, index) => (
-            <article
-              className={index === 0 ? "qdriver-board-card is-primary" : "qdriver-board-card"}
-              key={board.name}
-            >
-              <a
-                className="qdriver-board-image"
-                href={board.source}
-                target="_blank"
-                rel="noreferrer"
-                aria-label={`${board.name} source reference`}
-              >
-                <img src={board.image} alt={board.alt} loading="lazy" />
-              </a>
-              <div className="qdriver-board-copy">
-                <div className="qdriver-board-kicker">
-                  <span>{board.label}</span>
-                  <a href={board.source} target="_blank" rel="noreferrer">
-                    Reference
-                  </a>
-                </div>
-                <h3>{board.name}</h3>
-                <p>{board.copy}</p>
-                <ul>
-                  {board.specs.map((spec) => (
-                    <li key={spec}>{spec}</li>
-                  ))}
-                </ul>
-              </div>
-            </article>
-          ))}
-        </div>
-      </section>
-
-      <FirstBenchProtocol />
-      <LabMeasurementArtifacts />
     </>
   );
 }
