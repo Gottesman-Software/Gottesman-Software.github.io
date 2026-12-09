@@ -26,6 +26,11 @@ export const routeMeta = {
     description:
       "Run the public LiDMaS+ decoder workbench with replay examples, benchmark evidence, and explicit run provenance.",
   },
+  "/studio/lidmas-decoder": {
+    title: "LiDMaS+ Live Decoder | Gottesman Studio",
+    description:
+      "Watch a surface-GKP code decode one shot at a time in 3D, compare hard and analog matching side by side, and run live trials on the LiDMaS+ engine in the browser.",
+  },
   "/studio/lidmas-live": {
     title: "LiDMaS+ Live API Workbench | Gottesman Studio",
     description:
