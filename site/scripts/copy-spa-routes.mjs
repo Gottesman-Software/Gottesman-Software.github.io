@@ -12,7 +12,6 @@ const routes = [
   "/studio",
   "/studio/schrosim",
   "/studio/lidmas",
-  "/studio/lidmas-workbench",
   ...(liveRouteEnabled ? ["/studio/lidmas-live"] : []),
   "/lab",
   "/research",
