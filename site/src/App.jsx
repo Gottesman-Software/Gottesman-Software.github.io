@@ -449,6 +449,11 @@ const studioRailItems = [
     icon: "Ld",
     href: "/studio/lidmas",
   },
+  {
+    label: "Live Decoder",
+    icon: "3D",
+    href: "/studio/lidmas-decoder",
+  },
   ...(enableLidmasLiveRoute
     ? [
         {
@@ -1312,6 +1317,7 @@ const validRoutePaths = new Set([
   ...routePaths,
   "/studio/schrosim",
   "/studio/lidmas",
+  "/studio/lidmas-decoder",
   ...(enableLidmasLiveRoute ? ["/studio/lidmas-live"] : []),
 ]);
 const routeAliases = new Map([
@@ -2309,6 +2315,7 @@ function StudioPage({ onNavigate, route }) {
   const isLidmasWorkbench = route === "/studio/lidmas";
   const isLidmasLiveWorkbench = route === "/studio/lidmas-live";
   const isSchrosimWorkbench = route === "/studio/schrosim";
+  const isLidmasDecoder = route === "/studio/lidmas-decoder";
 
   return (
     <div className="studio-platform">
@@ -2334,6 +2341,8 @@ function StudioPage({ onNavigate, route }) {
       <div className="studio-platform-main">
         {isSchrosimWorkbench ? (
           <StudioSchrosimWorkbench />
+        ) : isLidmasDecoder ? (
+          <StudioLidmasDecoder />
         ) : isLidmasWorkbench || isLidmasLiveWorkbench ? (
           <StudioEmbeddedWorkbench mode={isLidmasLiveWorkbench ? "live" : "public"} />
         ) : (
@@ -2485,6 +2494,23 @@ function StudioSchrosimWorkbench() {
           title="SchroSIM Studio"
           allow="clipboard-write"
         />
+      </div>
+    </section>
+  );
+}
+
+// The LiDMaS+ live decoder is a static page under public/studio/lidmas-decoder-app, copied from
+// ui/web in the lidmas_cpp repository. It runs the C++ engine in the browser as WebAssembly.
+const lidmasDecoderUrl = "/studio/lidmas-decoder-app/index.html";
+
+function StudioLidmasDecoder() {
+  // Same reason as the SchroSIM frame: a per-visit query makes the frame fetch the current page.
+  const [src] = React.useState(() => appendQueryParam(lidmasDecoderUrl, "v", Date.now().toString(36)));
+  return (
+    <section className="studio-app-route">
+      <StudioSmallScreenNote href={lidmasDecoderUrl} />
+      <div className="studio-app-frame-shell">
+        <iframe className="studio-app-frame" src={src} title="LiDMaS+ Live Decoder" />
       </div>
     </section>
   );
