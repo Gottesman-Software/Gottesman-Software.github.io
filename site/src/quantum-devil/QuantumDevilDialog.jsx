@@ -1,12 +1,15 @@
 import React from "react";
 
 const INITIAL_STATUS = {
-  zone: 1,
-  zoneName: "Detector ascent",
-  phase: "|0>",
-  deaths: 0,
-  altitude: 0,
+  level: 1,
+  levels: 5,
+  target: "",
+  mode: "",
+  brightness: 100,
   score: 0,
+  lost: 0,
+  phase: "intro",
+  message: "",
   completed: false,
 };
 
@@ -56,7 +59,7 @@ export default function QuantumDevilDialog({ open, onClose }) {
         if (cancelled || !gameHostRef.current) {
           return;
         }
-        runtimeRef.current = createQuantumDevilGame(gameHostRef.current, {
+        gameHostRef.current.quantumDevilRuntime = runtimeRef.current = createQuantumDevilGame(gameHostRef.current, {
           onState: (nextStatus) => setStatus(nextStatus),
           onReady: () => setLoading(false),
           onError: (message) => {
@@ -112,16 +115,6 @@ export default function QuantumDevilDialog({ open, onClose }) {
     }
   };
 
-  const touchHold = (action) => ({
-    onPointerDown: (event) => {
-      event.currentTarget.setPointerCapture?.(event.pointerId);
-      send(action, true);
-    },
-    onPointerUp: () => send(action, false),
-    onPointerCancel: () => send(action, false),
-    onPointerLeave: () => send(action, false),
-  });
-
   return (
     <dialog
       className="qd-dialog"
@@ -134,11 +127,11 @@ export default function QuantumDevilDialog({ open, onClose }) {
       <div className="qd-game-shell" ref={shellRef}>
         <header className="qd-header">
           <div>
-            <span className="qd-experiment-label">Experimental educational game</span>
+            <span className="qd-experiment-label">Experimental game · circuit edition</span>
             <h2 id="quantum-devil-title">Quantum Devil</h2>
           </div>
           <div className="qd-header-tools" aria-label="Game controls">
-            <IconButton label="Restart level" symbol="↻" onClick={() => send("restart")} />
+            <IconButton label="Restart chip" symbol="↻" onClick={() => send("restart")} />
             <IconButton
               label={fullscreen ? "Exit fullscreen" : "Enter fullscreen"}
               symbol={fullscreen ? "↙" : "↗"}
@@ -149,38 +142,44 @@ export default function QuantumDevilDialog({ open, onClose }) {
         </header>
 
         <div className="qd-status" aria-live="polite">
-          <span>Zone {status.zone}/3</span>
-          <strong>{status.completed ? "Summit reached" : status.zoneName}</strong>
-          <span>Altitude {status.altitude}%</span>
-          <span>Coherence {String(status.score).padStart(4, "0")}</span>
-          <span>State {status.phase}</span>
-          <span>Retries {status.deaths}</span>
+          <span>Chip {status.level}/{status.levels}</span>
+          <strong>{status.completed ? "All chips routed" : `Target ${status.target}`}</strong>
+          <span>Brightness {status.brightness}%</span>
+          <span>Score {String(status.score).padStart(4, "0")}</span>
+          <span>On {status.mode}</span>
+          <span>Lost {status.lost}</span>
         </div>
 
         <div className="qd-viewport" aria-label="Quantum Devil game canvas">
           <div className="qd-game-host" ref={gameHostRef} />
-          <div className="qd-ascent-rail" aria-hidden="true">
-            <span>Top</span>
-            <i style={{ "--qd-altitude": `${status.altitude}%` }} />
+          <div className="qd-brightness" aria-hidden="true">
+            <i style={{ "--qd-brightness": `${status.brightness}%` }} />
           </div>
-          {loading && <div className="qd-game-message">Preparing experiment...</div>}
+          {!loading && !error && status.message && (
+            <div className={`qd-banner is-${status.phase}`}>
+              <strong>{status.message}</strong>
+              {status.phase === "intro" && <span>Press Enter or tap to launch the photon</span>}
+              {status.phase === "done" && <span>Press R to play again</span>}
+            </div>
+          )}
+          {loading && <div className="qd-game-message">Preparing chip...</div>}
           {error && <div className="qd-game-message is-error">{error}</div>}
         </div>
 
         <div className="qd-touch-controls" aria-label="Touch game controls">
           <div className="qd-touch-direction">
-            <button type="button" aria-label="Move left" {...touchHold("left")}>←</button>
-            <button type="button" aria-label="Move right" {...touchHold("right")}>→</button>
+            <button type="button" aria-label="Exit left" onPointerDown={() => send("left")}>←</button>
+            <button type="button" aria-label="Exit right" onPointerDown={() => send("right")}>→</button>
           </div>
           <div className="qd-touch-actions">
-            <button type="button" aria-label="Jump" onPointerDown={() => send("jump")}>↑</button>
-            <button className="is-measure" type="button" onPointerDown={() => send("measure")}>Measure</button>
+            <button className="is-measure" type="button" onPointerDown={() => send("toggle")}>Flip phase</button>
           </div>
         </div>
 
         <p className="qd-instructions" id="quantum-devil-description">
-          Move with arrows or A/D. Jump with Space, W, or ↑. Avoid falling photons. Press M to measure
-          and R to restart.
+          You are the photon. The lit interferometer is the next one you meet: press ← or → to
+          choose which arm you leave on (A/D also work), or Space to flip its phase. Avoid red
+          lossy waveguides and arrive at the gold detector. R restarts the chip.
         </p>
       </div>
     </dialog>
