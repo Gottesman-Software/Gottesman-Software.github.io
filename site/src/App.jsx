@@ -161,6 +161,8 @@ const enableLidmasLiveRoute =
   import.meta.env.VITE_ENABLE_LIDMAS_LIVE_ROUTE === "true";
 const schrosimStudioUrl =
   import.meta.env.VITE_SCHROSIM_STUDIO_URL || "https://gottesman-software.github.io/SchroSIM/studio/";
+const lidmasStudioUrl =
+  import.meta.env.VITE_LIDMAS_STUDIO_URL || "https://gottesman-software.github.io/lidmas_cpp/studio/";
 const lidmasLiveOrigin = import.meta.env.VITE_LIDMAS_LIVE_ORIGIN || "http://127.0.0.1:5173";
 const lidmasLiveDefaultRoute =
   import.meta.env.VITE_LIDMAS_LIVE_DEFAULT_ROUTE ||
@@ -450,9 +452,9 @@ const studioRailItems = [
     href: "/studio/lidmas",
   },
   {
-    label: "Live Decoder",
-    icon: "3D",
-    href: "/studio/lidmas-decoder",
+    label: "Workbench",
+    icon: "Wb",
+    href: "/studio/lidmas-workbench",
   },
   ...(enableLidmasLiveRoute
     ? [
@@ -1317,11 +1319,12 @@ const validRoutePaths = new Set([
   ...routePaths,
   "/studio/schrosim",
   "/studio/lidmas",
-  "/studio/lidmas-decoder",
+  "/studio/lidmas-workbench",
   ...(enableLidmasLiveRoute ? ["/studio/lidmas-live"] : []),
 ]);
 const routeAliases = new Map([
   ["/funders", "/research"],
+  ["/studio/lidmas-decoder", "/studio/lidmas"],
   ["/support", "/research"],
 ]);
 let activeSpringScrollFrame = 0;
@@ -2312,10 +2315,10 @@ function StudioRailLink({ item, onNavigate, route }) {
 }
 
 function StudioPage({ onNavigate, route }) {
-  const isLidmasWorkbench = route === "/studio/lidmas";
+  const isLidmasStudio = route === "/studio/lidmas";
+  const isLidmasWorkbench = route === "/studio/lidmas-workbench";
   const isLidmasLiveWorkbench = route === "/studio/lidmas-live";
   const isSchrosimWorkbench = route === "/studio/schrosim";
-  const isLidmasDecoder = route === "/studio/lidmas-decoder";
 
   return (
     <div className="studio-platform">
@@ -2341,8 +2344,8 @@ function StudioPage({ onNavigate, route }) {
       <div className="studio-platform-main">
         {isSchrosimWorkbench ? (
           <StudioSchrosimWorkbench />
-        ) : isLidmasDecoder ? (
-          <StudioLidmasDecoder />
+        ) : isLidmasStudio ? (
+          <StudioLidmasStudio />
         ) : isLidmasWorkbench || isLidmasLiveWorkbench ? (
           <StudioEmbeddedWorkbench mode={isLidmasLiveWorkbench ? "live" : "public"} />
         ) : (
@@ -2499,18 +2502,16 @@ function StudioSchrosimWorkbench() {
   );
 }
 
-// The LiDMaS+ live decoder is a static page under public/studio/lidmas-decoder-app, copied from
-// ui/web in the lidmas_cpp repository. It runs the C++ engine in the browser as WebAssembly.
-const lidmasDecoderUrl = "/studio/lidmas-decoder-app/index.html";
-
-function StudioLidmasDecoder() {
+// LiDMaS+ Studio is built from web/studio in the lidmas_cpp repository and published with its docs,
+// the same arrangement as SchroSIM Studio. It runs the C++ engine in the browser as WebAssembly.
+function StudioLidmasStudio() {
   // Same reason as the SchroSIM frame: a per-visit query makes the frame fetch the current page.
-  const [src] = React.useState(() => appendQueryParam(lidmasDecoderUrl, "v", Date.now().toString(36)));
+  const [src] = React.useState(() => appendQueryParam(lidmasStudioUrl, "v", Date.now().toString(36)));
   return (
     <section className="studio-app-route">
-      <StudioSmallScreenNote href={lidmasDecoderUrl} />
+      <StudioSmallScreenNote href={lidmasStudioUrl} />
       <div className="studio-app-frame-shell">
-        <iframe className="studio-app-frame" src={src} title="LiDMaS+ Live Decoder" />
+        <iframe className="studio-app-frame" src={src} title="LiDMaS+ Studio" allow="clipboard-write" />
       </div>
     </section>
   );
