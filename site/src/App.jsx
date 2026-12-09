@@ -2323,8 +2323,8 @@ function StudioGameLayer() {
         <h1 id="studio-game-title">Quantum Devil</h1>
         <p>
           You are the photon. Fly through a 3D chip, set each interferometer before you reach it,
-          dodge lossy waveguides and land on the target detector. Five chips, from two modes to
-          eight. An early build, kept apart from the research workbenches.
+          dodge lossy waveguides and land on the target detector. Eight chips, from two modes to
+          ten, and the faster you fly the more you score. An early build, kept apart from the research workbenches.
         </p>
         <QuantumDevilLauncher source="studio_game_layer" />
       </div>

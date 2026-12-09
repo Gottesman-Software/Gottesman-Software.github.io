@@ -2,10 +2,11 @@ import React from "react";
 
 const INITIAL_STATUS = {
   level: 1,
-  levels: 5,
+  levels: 8,
   target: "",
   mode: "",
   brightness: 100,
+  speed: "1.0",
   score: 0,
   lost: 0,
   phase: "intro",
@@ -115,6 +116,15 @@ export default function QuantumDevilDialog({ open, onClose }) {
     }
   };
 
+  const hold = (action) => ({
+    onPointerDown: (event) => {
+      event.currentTarget.setPointerCapture?.(event.pointerId);
+      send(action, true);
+    },
+    onPointerUp: () => send(action, false),
+    onPointerCancel: () => send(action, false),
+  });
+
   return (
     <dialog
       className="qd-dialog"
@@ -146,7 +156,7 @@ export default function QuantumDevilDialog({ open, onClose }) {
           <strong>{status.completed ? "All chips routed" : `Target ${status.target}`}</strong>
           <span>Brightness {status.brightness}%</span>
           <span>Score {String(status.score).padStart(4, "0")}</span>
-          <span>On {status.mode}</span>
+          <span>Speed ×{status.speed}</span>
           <span>Lost {status.lost}</span>
         </div>
 
@@ -172,14 +182,17 @@ export default function QuantumDevilDialog({ open, onClose }) {
             <button type="button" aria-label="Exit right" onPointerDown={() => send("right")}>→</button>
           </div>
           <div className="qd-touch-actions">
-            <button className="is-measure" type="button" onPointerDown={() => send("toggle")}>Flip phase</button>
+            <button type="button" aria-label="Slow down" {...hold("slow")}>Slow</button>
+            <button type="button" aria-label="Speed up" {...hold("fast")}>Fast</button>
+            <button className="is-measure" type="button" onPointerDown={() => send("toggle")}>Flip</button>
           </div>
         </div>
 
         <p className="qd-instructions" id="quantum-devil-description">
-          You are the photon. The lit interferometer is the next one you meet: press ← or → to
-          choose which arm you leave on (A/D also work), or Space to flip its phase. Avoid red
-          lossy waveguides and arrive at the gold detector. R restarts the chip.
+          You are the photon. Press ← or → to choose the arm you leave the lit interferometer on,
+          or Space to flip it. Hold ↑ to go faster for a speed bonus, ↓ to slow down. Grey
+          interferometers are locked, pink ones drift on their own. Avoid red waveguides, collect
+          gold pump pulses, land on the gold detector. R restarts the chip.
         </p>
       </div>
     </dialog>
