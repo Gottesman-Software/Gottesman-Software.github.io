@@ -2322,9 +2322,9 @@ function StudioGameLayer() {
         <p className="eyebrow cyan">Game layer · In development</p>
         <h1 id="studio-game-title">Quantum Devil</h1>
         <p>
-          A small climbing game from the group, kept apart from the research workbenches. This
-          layer is where it will grow. The current build is an early prototype and already
-          playable.
+          You are the photon. Fly through a 3D chip, set each interferometer before you reach it,
+          dodge lossy waveguides and land on the target detector. Five chips, from two modes to
+          eight. An early build, kept apart from the research workbenches.
         </p>
         <QuantumDevilLauncher source="studio_game_layer" />
       </div>

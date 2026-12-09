@@ -1,881 +1,726 @@
-import Phaser from "phaser";
+import * as THREE from "three";
 
-const GAME_WIDTH = 800;
-const GAME_HEIGHT = 600;
-const RENDER_SCALE = 2;
-const MASCOT_SCALE = 0.82;
-const WORLD_HEIGHT = 3300;
-const START_Y = 3080;
-const ZONE_NAMES = ["Detector ascent", "Superposition shaft", "Entangled summit"];
-const CHECKPOINTS = [
-  { x: 90, y: START_Y },
-  { x: 400, y: 2240 },
-  { x: 400, y: 1200 },
+// Quantum Devil, circuit edition.
+// The player is a photon travelling through a mesh of Mach-Zehnder interferometers (MZIs).
+// Each MZI is either "bar" (phase 0, stay on your waveguide) or "cross" (phase pi, swap to
+// the neighbouring waveguide). This is a simplified routing rule, not an interference model.
+
+const SPACING = 2.4; // lateral distance between waveguides
+const GAP_HALF = 0.17; // half the waveguide separation inside a coupler
+const LEAD_IN = 9;
+const MZI_LENGTH = 10;
+const GAP_LENGTH = 7;
+const LOCK_T = 0.75; // point inside an MZI where its setting is applied
+const LOSS_PER_SEGMENT = 34;
+
+const LEVELS = [
+  { modes: 2, columns: 2, speed: 5.5, lossy: 1 },
+  { modes: 4, columns: 3, speed: 6.5, lossy: 3 },
+  { modes: 4, columns: 5, speed: 7.5, lossy: 6 },
+  { modes: 8, columns: 5, speed: 8, lossy: 11 },
+  { modes: 8, columns: 7, speed: 9.5, lossy: 18 },
 ];
 
-class QuantumDevilScene extends Phaser.Scene {
-  constructor(callbacks) {
-    super({ key: "quantum-devil" });
-    this.callbacks = callbacks;
+const COLORS = {
+  background: 0x070b14,
+  substrate: 0x0a1120,
+  guide: 0x8fdcff,
+  guideGlow: 0x38bdf8,
+  loss: 0xf43f5e,
+  gold: 0xe7a941,
+  goldHot: 0xff7a1a,
+  panel: 0x1b2145,
+  panelEdge: 0x4f56c8,
+  panelActive: 0x22d3ee,
+  detector: 0x0f3b2c,
+  detectorEdge: 0x34d399,
+  target: 0xfacc15,
+};
+
+const smooth = (a, b, x) => {
+  const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
+  return t * t * (3 - 2 * t);
+};
+
+// 1 where the two waveguides of an MZI sit side by side (the two couplers), 0 elsewhere.
+function pinch(t) {
+  if (t < 0.5) return smooth(0.05, 0.2, t) * (1 - smooth(0.3, 0.45, t));
+  return smooth(0.55, 0.7, t) * (1 - smooth(0.8, 0.95, t));
+}
+
+function makeLayout(levelIndex) {
+  const spec = LEVELS[levelIndex];
+  const { modes, columns } = spec;
+  const pairs = [];
+  for (let c = 0; c < columns; c += 1) {
+    const offset = modes === 2 ? 0 : c % 2;
+    const columnPairs = [];
+    for (let a = offset; a + 1 < modes; a += 2) columnPairs.push(a);
+    pairs.push(columnPairs);
   }
 
-  init(data = {}) {
-    this.deaths = data.deaths ?? 0;
-    this.checkpointZone = data.checkpointZone ?? 0;
-    this.zoneIndex = this.checkpointZone;
-    this.phase = 0;
-    this.completed = false;
-    this.dying = false;
-    this.external = { left: false, right: false };
-    this.pendingJump = false;
-    this.lastGroundedAt = 0;
-    this.jumpBufferedUntil = 0;
-    this.wasGrounded = false;
-    this.previousVelocityY = 0;
-    this.landingUntil = 0;
-    this.lastStatusKey = "";
+  // Walk one random route so that a loss-free solution always exists.
+  let mode = Math.floor(Math.random() * modes);
+  const startMode = mode;
+  const safe = [];
+  for (let c = 0; c < columns; c += 1) {
+    const a = pairs[c].find((left) => left === mode || left + 1 === mode);
+    if (a !== undefined && Math.random() < 0.5) mode = mode === a ? a + 1 : a;
+    safe.push(mode);
   }
+  const target = mode;
 
-  create() {
-    try {
-      this.physics.world.setBounds(0, 0, GAME_WIDTH, WORLD_HEIGHT);
-      this.drawBackground();
-      this.createCharacterTextures();
-      this.createPhotonTexture();
-      this.createTower();
-      this.createPlayer();
-      this.createPhotonHazards();
-      this.createKeyboard();
-      this.configureCamera();
-      this.applyPhase(false);
-      this.emitState(true);
-      this.callbacks.onReady?.();
-    } catch (error) {
-      this.callbacks.onError?.(error instanceof Error ? error.message : "Game initialization failed.");
+  const lossy = Array.from({ length: columns }, () => new Array(modes).fill(false));
+  const candidates = [];
+  for (let c = 0; c < columns; c += 1) {
+    for (let m = 0; m < modes; m += 1) {
+      const isTargetArm = c === columns - 1 && m === target;
+      if (safe[c] !== m && !isTargetArm) candidates.push([c, m]);
     }
   }
+  for (let i = candidates.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [candidates[i], candidates[j]] = [candidates[j], candidates[i]];
+  }
+  candidates.slice(0, spec.lossy).forEach(([c, m]) => {
+    lossy[c][m] = true;
+  });
 
-  drawBackground() {
-    this.cameras.main.setBackgroundColor("#03070b");
-    const bands = [
-      { y: 2675, height: 1250, color: 0x07131d, accent: 0x22d3ee },
-      { y: 1775, height: 550, color: 0x0a1020, accent: 0x7c6cff },
-      { y: 650, height: 1700, color: 0x07151a, accent: 0x35e0b8 },
-    ];
+  const initialCross = pairs.map((columnPairs) => columnPairs.map(() => Math.random() < 0.5));
+  return { ...spec, pairs, lossy, startMode, target, initialCross };
+}
 
-    bands.forEach(({ y, height, color, accent }) => {
-      this.add.rectangle(GAME_WIDTH / 2, y, GAME_WIDTH, height, color, 1).setDepth(-12);
-      this.add.rectangle(8, y, 4, height - 40, accent, 0.52).setDepth(-11);
+const columnStart = (c) => LEAD_IN + c * (MZI_LENGTH + GAP_LENGTH);
+const lateral = (layout, mode) => (mode - (layout.modes - 1) / 2) * SPACING;
+const chipLength = (layout) => columnStart(layout.columns);
+
+function guideX(layout, mode, u) {
+  const base = lateral(layout, mode);
+  const span = MZI_LENGTH + GAP_LENGTH;
+  const c = Math.floor((u - LEAD_IN) / span);
+  if (u < LEAD_IN || c < 0 || c >= layout.columns) return base;
+  const t = (u - columnStart(c)) / MZI_LENGTH;
+  if (t > 1) return base;
+  const a = layout.pairs[c].find((left) => left === mode || left + 1 === mode);
+  if (a === undefined) return base;
+  const direction = mode === a ? 1 : -1;
+  return base + direction * pinch(t) * (SPACING / 2 - GAP_HALF);
+}
+
+function labelTexture(text, color, size = 64) {
+  const canvas = document.createElement("canvas");
+  const context = canvas.getContext("2d");
+  const font = `700 ${size}px "Roboto Mono", ui-monospace, Menlo, monospace`;
+  context.font = font;
+  canvas.width = Math.ceil(context.measureText(text).width) + 32;
+  canvas.height = size + 28;
+  context.font = font;
+  context.textBaseline = "middle";
+  context.fillStyle = color;
+  context.fillText(text, 16, canvas.height / 2);
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.userData.aspect = canvas.width / canvas.height;
+  return texture;
+}
+
+function labelSprite(texture, height) {
+  const sprite = new THREE.Sprite(
+    new THREE.SpriteMaterial({ map: texture, transparent: true, depthWrite: false }),
+  );
+  sprite.scale.set(height * texture.userData.aspect, height, 1);
+  return sprite;
+}
+
+function glowTexture() {
+  const canvas = document.createElement("canvas");
+  canvas.width = 128;
+  canvas.height = 128;
+  const context = canvas.getContext("2d");
+  const gradient = context.createRadialGradient(64, 64, 0, 64, 64, 64);
+  gradient.addColorStop(0, "rgba(255,255,255,1)");
+  gradient.addColorStop(0.25, "rgba(160,230,255,0.75)");
+  gradient.addColorStop(1, "rgba(56,189,248,0)");
+  context.fillStyle = gradient;
+  context.fillRect(0, 0, 128, 128);
+  return new THREE.CanvasTexture(canvas);
+}
+
+function disposeTree(root) {
+  root.traverse((node) => {
+    node.geometry?.dispose();
+    const materials = Array.isArray(node.material) ? node.material : node.material ? [node.material] : [];
+    materials.forEach((material) => {
+      material.map?.dispose();
+      material.dispose();
     });
+  });
+}
 
-    const grid = this.add.graphics().setDepth(-10);
-    grid.lineStyle(1, 0x173044, 0.36);
-    for (let x = 0; x <= GAME_WIDTH; x += 50) {
-      grid.lineBetween(x, 0, x, WORLD_HEIGHT);
-    }
-    for (let y = 0; y <= WORLD_HEIGHT; y += 50) {
-      grid.lineBetween(0, y, GAME_WIDTH, y);
-    }
+function tube(points, radius, material, radialSegments = 8) {
+  const curve = new THREE.CatmullRomCurve3(points, false, "centripetal");
+  const geometry = new THREE.TubeGeometry(curve, Math.max(8, points.length * 2), radius, radialSegments, false);
+  return new THREE.Mesh(geometry, material);
+}
 
-    const circuit = this.add.graphics().setDepth(-9);
-    [2840, 1880, 780].forEach((baseline, index) => {
-      const accent = index === 1 ? 0x8b5cf6 : 0x22d3ee;
-      circuit.lineStyle(3, accent, 0.14);
-      circuit.beginPath();
-      circuit.moveTo(34, baseline - 24);
-      circuit.lineTo(170, baseline - 24);
-      circuit.lineTo(260, baseline - 62);
-      circuit.lineTo(420, baseline - 62);
-      circuit.lineTo(510, baseline - 24);
-      circuit.lineTo(766, baseline - 24);
-      circuit.strokePath();
-      circuit.beginPath();
-      circuit.moveTo(34, baseline + 24);
-      circuit.lineTo(170, baseline + 24);
-      circuit.lineTo(260, baseline - 14);
-      circuit.lineTo(420, baseline - 14);
-      circuit.lineTo(510, baseline + 24);
-      circuit.lineTo(766, baseline + 24);
-      circuit.strokePath();
-      circuit.strokeCircle(340, baseline - 38, 19);
-      circuit.fillStyle(accent, 0.18);
-      circuit.fillRect(548, baseline - 38, 34, 28);
-    });
+function guidePoints(layout, mode, from, to, y = 0.08) {
+  const points = [];
+  const steps = Math.max(2, Math.ceil((to - from) / 0.3));
+  for (let i = 0; i <= steps; i += 1) {
+    const u = from + ((to - from) * i) / steps;
+    points.push(new THREE.Vector3(guideX(layout, mode, u), y, -u));
+  }
+  return points;
+}
+
+function buildChip(layout) {
+  const chip = new THREE.Group();
+  const length = chipLength(layout);
+  const width = layout.modes * SPACING + 6;
+
+  const substrate = new THREE.Mesh(
+    new THREE.PlaneGeometry(width + 30, length + 60),
+    new THREE.MeshBasicMaterial({ color: COLORS.substrate }),
+  );
+  substrate.rotation.x = -Math.PI / 2;
+  substrate.position.set(0, -0.02, -length / 2);
+  chip.add(substrate);
+
+  const dots = [];
+  for (let x = -width / 2 - 12; x <= width / 2 + 12; x += 1.2) {
+    for (let z = 20; z >= -length - 30; z -= 1.2) dots.push(x, 0, z);
+  }
+  const dotGeometry = new THREE.BufferGeometry();
+  dotGeometry.setAttribute("position", new THREE.Float32BufferAttribute(dots, 3));
+  chip.add(
+    new THREE.Points(
+      dotGeometry,
+      new THREE.PointsMaterial({ color: 0x24304f, size: 0.07, sizeAttenuation: true }),
+    ),
+  );
+
+  const guideMaterial = new THREE.MeshBasicMaterial({ color: COLORS.guide });
+  const glowMaterial = new THREE.MeshBasicMaterial({
+    color: COLORS.guideGlow,
+    transparent: true,
+    opacity: 0.16,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+  });
+  for (let m = 0; m < layout.modes; m += 1) {
+    const points = guidePoints(layout, m, -6, length + 1.2);
+    chip.add(tube(points, 0.07, guideMaterial));
+    chip.add(tube(points, 0.2, glowMaterial, 6));
   }
 
-  createPhotonTexture() {
-    if (this.textures.exists("qd-falling-photon")) {
-      return;
-    }
-    const graphics = this.make.graphics({ x: 0, y: 0, add: false });
-    graphics.fillStyle(0xfacc15, 0.16);
-    graphics.fillCircle(12, 18, 11);
-    graphics.fillStyle(0xf8fafc, 0.22);
-    graphics.fillRoundedRect(10, 0, 4, 16, 2);
-    graphics.fillStyle(0xfacc15, 0.78);
-    graphics.fillCircle(12, 18, 7);
-    graphics.fillStyle(0xffffff, 1);
-    graphics.fillCircle(10, 16, 3);
-    graphics.generateTexture("qd-falling-photon", 24, 30);
-    graphics.destroy();
-  }
-
-  createCharacterTextures() {
-    if (this.textures.exists("qd-mascot-idle-a")) {
-      return;
-    }
-
-    const makeFrame = (key, pose = {}) => {
-      const {
-        headY = 10,
-        bodyY = 40,
-        blink = false,
-        mouth = "smile",
-        leftArm = [20, 44, 10, 54],
-        rightArm = [44, 44, 54, 54],
-        leftLeg = [27, 59, 22, 70],
-        rightLeg = [37, 59, 42, 70],
-      } = pose;
-      const graphics = this.make.graphics({ x: 0, y: 0, add: false });
-
-      graphics.fillStyle(0x22d3ee, 0.12);
-      graphics.fillCircle(32, headY + 20, 28);
-
-      graphics.lineStyle(3, 0x8b5cf6, 1);
-      graphics.lineBetween(32, headY + 2, 32, headY - 5);
-      graphics.fillStyle(0x8b5cf6, 1);
-      graphics.fillCircle(32, headY - 7, 4);
-      graphics.fillStyle(0xf8fafc, 1);
-      graphics.fillCircle(32, headY - 7, 1.5);
-
-      graphics.lineStyle(5, 0x22d3ee, 1);
-      graphics.lineBetween(...leftArm);
-      graphics.lineBetween(...rightArm);
-      graphics.fillStyle(0xf8fafc, 1);
-      graphics.fillCircle(leftArm[2], leftArm[3], 4);
-      graphics.fillCircle(rightArm[2], rightArm[3], 4);
-
-      graphics.lineStyle(6, 0x8b5cf6, 1);
-      graphics.lineBetween(...leftLeg);
-      graphics.lineBetween(...rightLeg);
-      graphics.fillStyle(0xf8fafc, 1);
-      graphics.fillRoundedRect(leftLeg[2] - 7, leftLeg[3] - 2, 14, 6, 3);
-      graphics.fillRoundedRect(rightLeg[2] - 7, rightLeg[3] - 2, 14, 6, 3);
-
-      graphics.fillStyle(0x0b2230, 1);
-      graphics.lineStyle(3, 0x8b5cf6, 1);
-      graphics.fillRoundedRect(20, bodyY, 24, 22, 7);
-      graphics.strokeRoundedRect(20, bodyY, 24, 22, 7);
-      graphics.fillStyle(0x35e0b8, 1);
-      graphics.fillTriangle(32, bodyY + 5, 37, bodyY + 11, 32, bodyY + 17);
-      graphics.fillTriangle(32, bodyY + 5, 27, bodyY + 11, 32, bodyY + 17);
-
-      graphics.lineStyle(3, 0x22d3ee, 1);
-      graphics.fillStyle(0x07131d, 1);
-      graphics.fillRoundedRect(12, headY, 40, 37, 13);
-      graphics.strokeRoundedRect(12, headY, 40, 37, 13);
-      graphics.fillStyle(0x0d2d3d, 1);
-      graphics.fillRoundedRect(17, headY + 8, 30, 20, 8);
-
-      graphics.fillStyle(0xf8fafc, 1);
-      if (blink) {
-        graphics.fillRect(22, headY + 17, 7, 2);
-        graphics.fillRect(35, headY + 17, 7, 2);
-      } else {
-        graphics.fillRoundedRect(22, headY + 13, 7, 9, 3);
-        graphics.fillRoundedRect(35, headY + 13, 7, 9, 3);
-        graphics.fillStyle(0x22d3ee, 1);
-        graphics.fillCircle(26, headY + 17, 2);
-        graphics.fillCircle(39, headY + 17, 2);
+  const lossMaterial = new THREE.MeshBasicMaterial({ color: COLORS.loss, transparent: true, opacity: 0.95 });
+  const lossGlow = new THREE.MeshBasicMaterial({
+    color: COLORS.loss,
+    transparent: true,
+    opacity: 0.22,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+  });
+  layout.lossy.forEach((row, c) => {
+    row.forEach((isLossy, m) => {
+      if (!isLossy) return;
+      const from = columnStart(c) + MZI_LENGTH + 0.6;
+      const to = columnStart(c + 1) - 0.6;
+      const points = [];
+      for (let u = from; u <= to; u += 0.35) {
+        const wobble = Math.sin(u * 9) * 0.05;
+        points.push(new THREE.Vector3(lateral(layout, m) + wobble, 0.09, -u));
       }
-
-      graphics.lineStyle(2, 0x8bdcf3, 1);
-      if (mouth === "open") {
-        graphics.strokeCircle(32, headY + 27, 3);
-      } else if (mouth === "flat") {
-        graphics.lineBetween(27, headY + 27, 37, headY + 27);
-      } else {
-        graphics.beginPath();
-        graphics.moveTo(27, headY + 26);
-        graphics.lineTo(32, headY + 29);
-        graphics.lineTo(37, headY + 26);
-        graphics.strokePath();
-      }
-
-      graphics.generateTexture(key, 64, 76);
-      graphics.destroy();
-    };
-
-    makeFrame("qd-mascot-idle-a");
-    makeFrame("qd-mascot-idle-b", { headY: 11, bodyY: 41 });
-    makeFrame("qd-mascot-blink", { blink: true });
-    makeFrame("qd-mascot-run-a", {
-      headY: 11,
-      leftArm: [20, 44, 12, 36],
-      rightArm: [44, 44, 55, 51],
-      leftLeg: [27, 59, 18, 68],
-      rightLeg: [37, 59, 47, 70],
+      chip.add(tube(points, 0.1, lossMaterial));
+      chip.add(tube(points, 0.32, lossGlow, 6));
     });
-    makeFrame("qd-mascot-run-b", {
-      headY: 9,
-      leftArm: [20, 44, 10, 51],
-      rightArm: [44, 44, 53, 36],
-      leftLeg: [27, 59, 25, 71],
-      rightLeg: [37, 59, 39, 67],
-    });
-    makeFrame("qd-mascot-run-c", {
-      headY: 11,
-      leftArm: [20, 44, 9, 52],
-      rightArm: [44, 44, 52, 36],
-      leftLeg: [27, 59, 17, 70],
-      rightLeg: [37, 59, 46, 68],
-    });
-    makeFrame("qd-mascot-rise", {
-      headY: 7,
-      bodyY: 38,
-      mouth: "open",
-      leftArm: [20, 42, 10, 24],
-      rightArm: [44, 42, 54, 24],
-      leftLeg: [27, 57, 21, 64],
-      rightLeg: [37, 57, 43, 64],
-    });
-    makeFrame("qd-mascot-fall", {
-      headY: 9,
-      bodyY: 39,
-      mouth: "open",
-      leftArm: [20, 44, 7, 43],
-      rightArm: [44, 44, 57, 43],
-      leftLeg: [27, 59, 23, 72],
-      rightLeg: [37, 59, 41, 72],
-    });
-    makeFrame("qd-mascot-land", {
-      headY: 17,
-      bodyY: 45,
-      mouth: "flat",
-      leftArm: [20, 49, 8, 52],
-      rightArm: [44, 49, 56, 52],
-      leftLeg: [27, 64, 19, 69],
-      rightLeg: [37, 64, 45, 69],
-    });
+  });
 
-    this.anims.create({
-      key: "qd-mascot-idle",
-      frames: [
-        { key: "qd-mascot-idle-a" },
-        { key: "qd-mascot-idle-b" },
-        { key: "qd-mascot-idle-a" },
-        { key: "qd-mascot-blink" },
-      ],
-      frameRate: 2,
-      repeat: -1,
-    });
-    this.anims.create({
-      key: "qd-mascot-run",
-      frames: [
-        { key: "qd-mascot-run-a" },
-        { key: "qd-mascot-run-b" },
-        { key: "qd-mascot-run-c" },
-        { key: "qd-mascot-run-b" },
-      ],
-      frameRate: 11,
-      repeat: -1,
-    });
-  }
-
-  createTower() {
-    this.platforms = this.physics.add.staticGroup();
-    this.hazards = this.physics.add.staticGroup();
-    this.phasePlatforms = [];
-
-    this.addHazard(GAME_WIDTH / 2, WORLD_HEIGHT - 8, GAME_WIDTH, 16);
-    this.addPlatform(130, 3160, 260, 76, "checkpoint", "SOURCE");
-    this.addPlatform(270, 3000, 220, 22, "crumble", "WAVEGUIDE");
-    this.addPlatform(520, 2860, 220, 22, "neutral", "PHASE SHIFTER");
-    this.addPlatform(280, 2720, 220, 22, "crumble", "BEAM SPLITTER");
-    this.addPlatform(520, 2580, 220, 22, "neutral", "KERR");
-    this.addPlatform(280, 2440, 220, 22, "crumble", "COUPLER");
-    this.addPlatform(400, 2300, 360, 26, "checkpoint", "DETECTOR");
-
-    this.addPhasePlatform(180, 2160, 190, 0);
-    this.addPlatform(440, 2020, 190);
-    this.addPhasePlatform(620, 1880, 190, 1);
-    this.addPlatform(390, 1740, 190);
-    this.addPhasePlatform(175, 1600, 190, 0);
-    this.addPlatform(420, 1460, 190);
-    this.addPhasePlatform(620, 1360, 190, 1);
-    this.addPlatform(400, 1260, 360, 26, "checkpoint", "MEASURE");
-
-    this.addPhasePlatform(180, 1100, 190, 0, true);
-    this.addPlatform(420, 960, 180);
-    this.addPhasePlatform(620, 820, 190, 1, true);
-    this.addPlatform(420, 680, 180);
-    this.addPhasePlatform(180, 540, 190, 0, true);
-    this.addPlatform(420, 400, 180);
-    this.addPhasePlatform(610, 270, 190, 1, true);
-    this.addPlatform(410, 140, 260, 24, "summit", "READOUT");
-    this.addGoal(410, 78);
-  }
-
-  addPlatform(x, y, width, height = 22, kind = "neutral", label = "") {
-    const colors = {
-      neutral: 0x173149,
-      crumble: 0x24445a,
-      checkpoint: 0x123c43,
-      summit: 0x174f45,
-    };
-    const accent = kind === "checkpoint" ? 0x35e0b8 : kind === "crumble" ? 0xff6b8a : 0x5a8099;
-    const platform = this.add.rectangle(x, y, width, height, colors[kind] ?? colors.neutral, 1);
-    platform.setStrokeStyle(kind === "checkpoint" ? 2 : 1, accent, 0.9);
-    platform.setData("kind", kind);
-    this.platforms.add(platform);
-    platform.body.updateFromGameObject();
-    platform.setData("wallDetail", this.addWallFacade(x, y, width, height, accent, kind));
-    if (label) {
-      const labelX = kind === "checkpoint" ? x - width / 2 + 12 : x;
-      this.add.text(labelX, y + 9, label, {
-        color: kind === "checkpoint" ? "#7ff6da" : "#b7c5d1",
-        fontFamily: "Roboto Mono, monospace",
-        fontSize: "8px",
-        fontStyle: "bold",
-        resolution: 2,
-      }).setOrigin(kind === "checkpoint" ? 0 : 0.5, 0.5).setDepth(2);
-    }
-    return platform;
-  }
-
-  addWallFacade(x, y, width, height, accent, kind = "neutral") {
-    const facadeDepth = kind === "checkpoint" ? 42 : 32;
-    const top = -height / 2;
-    const graphics = this.add.graphics().setPosition(x, y).setDepth(1);
-    graphics.fillStyle(kind === "checkpoint" ? 0x0d3035 : 0x102738, 0.94);
-    graphics.fillRect(-width / 2, top, width, facadeDepth);
-    graphics.fillStyle(0x050b12, 0.34);
-    graphics.fillRect(-width / 2, top + facadeDepth - 8, width, 8);
-    graphics.lineStyle(3, accent, kind === "crumble" ? 0.72 : 0.92);
-    graphics.lineBetween(-width / 2, top, width / 2, top);
-    graphics.lineStyle(1, 0x8ba2b5, 0.22);
-    graphics.lineBetween(-width / 2, top + 15, width / 2, top + 15);
-
-    const blockWidth = kind === "checkpoint" ? 72 : 58;
-    for (let offset = -width / 2 + blockWidth; offset < width / 2; offset += blockWidth) {
-      graphics.lineBetween(offset, top, offset, top + 15);
-    }
-    for (let offset = -width / 2 + blockWidth / 2; offset < width / 2; offset += blockWidth) {
-      graphics.lineBetween(offset, top + 15, offset, top + facadeDepth);
-    }
-    return graphics;
-  }
-
-  addPhasePlatform(x, y, width, requiredPhase, entangled = false) {
-    const color = requiredPhase === 0 ? 0x22d3ee : 0x8b5cf6;
-    const platform = this.add.rectangle(x, y, width, 20, color, 0.9);
-    platform.setStrokeStyle(2, color, 1);
-    platform.setData("kind", "phase");
-    this.platforms.add(platform);
-    platform.body.updateFromGameObject();
-    const detail = this.addWallFacade(x, y, width, 20, color, "phase");
-    platform.setData("wallDetail", detail);
-    this.phasePlatforms.push({ platform, detail, requiredPhase, color });
-
-    const label = entangled ? `ENTANGLE E${requiredPhase}` : `PHASE |${requiredPhase}>`;
-    this.add.text(x, y - 25, label, {
-      color: `#${color.toString(16).padStart(6, "0")}`,
-      fontFamily: "Roboto Mono, monospace",
-      fontSize: "10px",
-      fontStyle: "bold",
-      resolution: 2,
-    }).setOrigin(0.5);
-    return platform;
-  }
-
-  addHazard(x, y, width, height = 20) {
-    const hazard = this.add.rectangle(x, y, width, height, 0xff4f78, 0.82);
-    hazard.setStrokeStyle(2, 0xff9caf, 0.9);
-    this.hazards.add(hazard);
-    hazard.body.updateFromGameObject();
-    return hazard;
-  }
-
-  addGoal(x, y) {
-    const glow = this.add.circle(x, y, 38, 0x35e0b8, 0.12);
-    this.tweens.add({ targets: glow, alpha: 0.44, scale: 1.2, yoyo: true, repeat: -1, duration: 800 });
-    const goal = this.add.rectangle(x, y, 42, 70, 0x071019, 1);
-    goal.setStrokeStyle(3, 0x35e0b8, 1);
-    this.physics.add.existing(goal, true);
-    this.goal = goal;
-    this.add.text(x, y - 56, "SUMMIT", {
-      color: "#35e0b8",
-      fontFamily: "Roboto Mono, monospace",
-      fontSize: "11px",
-      fontStyle: "bold",
-      resolution: 2,
-    }).setOrigin(0.5);
-  }
-
-  createPlayer() {
-    const spawn = CHECKPOINTS[this.checkpointZone];
-    this.playerGlow = this.add.circle(spawn.x, spawn.y, 34, 0x22d3ee, 0.1).setDepth(8);
-    this.player = this.physics.add.sprite(spawn.x, spawn.y, "qd-mascot-idle-a").setDepth(10);
-    this.player.body.setSize(38, 58).setOffset(13, 14);
-    this.player.setScale(MASCOT_SCALE);
-    this.player.body.setCollideWorldBounds(true);
-    this.player.body.setMaxVelocity(310, 760);
-    this.player.body.setDragX(1050);
-    this.player.play("qd-mascot-idle");
-
-    this.physics.add.collider(this.player, this.platforms, (player, platform) => {
-      this.handlePlatformContact(player, platform);
-    });
-    this.physics.add.overlap(this.player, this.hazards, () => this.failRun());
-    this.physics.add.overlap(this.player, this.goal, () => this.finishRun());
-  }
-
-  createPhotonHazards() {
-    this.fallingPhotons = this.physics.add.group({ allowGravity: false });
-    this.physics.add.overlap(this.player, this.fallingPhotons, (_player, photon) => {
-      photon.destroy();
-      this.failRun();
-    });
-    this.physics.add.collider(this.fallingPhotons, this.platforms, (photon) => {
-      this.createPhotonImpact(photon.x, photon.y);
-      photon.destroy();
-    });
-    this.photonTimer = this.time.addEvent({
-      delay: 1350,
-      loop: true,
-      callback: () => this.queueFallingPhoton(),
-    });
-  }
-
-  queueFallingPhoton() {
-    if (this.completed || this.dying || !this.player?.body || this.player.y > START_Y - 180) {
-      return;
-    }
-    const view = this.cameras.main.worldView;
-    const x = Phaser.Math.Between(70, GAME_WIDTH - 70);
-    const warning = this.add.circle(x, view.top + 18, 8, 0xfacc15, 0.9).setDepth(12);
-    warning.setStrokeStyle(2, 0xffffff, 0.9);
-    this.tweens.add({
-      targets: warning,
-      alpha: 0.18,
-      scale: 1.7,
-      yoyo: true,
-      repeat: 2,
-      duration: 110,
-      onComplete: () => {
-        const spawnY = this.cameras.main.worldView.top - 24;
-        warning.destroy();
-        if (this.completed || this.dying) {
-          return;
-        }
-        const photon = this.fallingPhotons.create(x, spawnY, "qd-falling-photon");
-        photon.setDepth(11);
-        photon.body.setCircle(7, 5, 11);
-        photon.setVelocityY(250 + this.zoneIndex * 55 + Phaser.Math.Between(0, 55));
-      },
-    });
-  }
-
-  createPhotonImpact(x, y) {
-    const flash = this.add.circle(x, y, 7, 0xfacc15, 0.82).setDepth(9);
-    this.tweens.add({
-      targets: flash,
-      alpha: 0,
-      scale: 2.4,
-      duration: 180,
-      onComplete: () => flash.destroy(),
-    });
-  }
-
-  spawnMotionBurst(kind) {
-    const isLanding = kind === "land";
-    const color = isLanding ? 0x8b5cf6 : 0x22d3ee;
-    const count = isLanding ? 7 : 5;
-    for (let index = 0; index < count; index += 1) {
-      const direction = index % 2 === 0 ? -1 : 1;
-      const particle = this.add.circle(
-        this.player.x + Phaser.Math.Between(-10, 10),
-        this.player.y + 22,
-        Phaser.Math.Between(2, 4),
-        color,
-        0.72,
-      ).setDepth(9);
-      this.tweens.add({
-        targets: particle,
-        x: particle.x + direction * Phaser.Math.Between(10, 28),
-        y: particle.y + (isLanding ? Phaser.Math.Between(2, 10) : Phaser.Math.Between(12, 24)),
-        alpha: 0,
-        scale: 0.3,
-        duration: Phaser.Math.Between(220, 360),
-        ease: "Quad.easeOut",
-        onComplete: () => particle.destroy(),
-      });
-    }
-  }
-
-  createKeyboard() {
-    this.cursors = this.input.keyboard.createCursorKeys();
-    this.keys = this.input.keyboard.addKeys({
-      left: Phaser.Input.Keyboard.KeyCodes.A,
-      right: Phaser.Input.Keyboard.KeyCodes.D,
-      jump: Phaser.Input.Keyboard.KeyCodes.W,
-      measure: Phaser.Input.Keyboard.KeyCodes.M,
-      restart: Phaser.Input.Keyboard.KeyCodes.R,
-      space: Phaser.Input.Keyboard.KeyCodes.SPACE,
-    });
-  }
-
-  configureCamera() {
-    this.cameras.main.setZoom(RENDER_SCALE);
-    this.cameras.main.setBounds(0, 0, GAME_WIDTH, WORLD_HEIGHT);
-    this.cameras.main.startFollow(this.player, true, 0.08, 0.1, 0, 70);
-    this.cameras.main.setDeadzone(GAME_WIDTH * 0.42, GAME_HEIGHT * 0.34);
-    this.cameras.main.centerOn(GAME_WIDTH / 2, this.player.y - 90);
-  }
-
-  handlePlatformContact(player, platform) {
-    if (platform.getData("kind") !== "crumble" || platform.getData("crumbling")) {
-      return;
-    }
-    if (!(player.body.blocked.down || player.body.touching.down) || player.y > platform.y) {
-      return;
-    }
-
-    platform.setData("crumbling", true);
-    platform.setFillStyle(0xff4f78, 0.78);
-    const wallDetail = platform.getData("wallDetail");
-    wallDetail?.setAlpha(0.72);
-    this.time.delayedCall(900, () => {
-      this.tweens.add({
-        targets: wallDetail ? [platform, wallDetail] : platform,
-        alpha: 0,
-        y: platform.y + 28,
-        duration: 230,
-        onComplete: () => {
-          platform.body.enable = false;
-          wallDetail?.destroy();
-        },
-      });
-    });
-  }
-
-  applyPhase(flash = true) {
-    this.phasePlatforms.forEach(({ platform, detail, requiredPhase, color }) => {
-      const active = requiredPhase === this.phase;
-      platform.body.enable = active;
-      platform.setFillStyle(color, active ? 0.92 : 0.1);
-      platform.setStrokeStyle(active ? 3 : 1, color, active ? 1 : 0.36);
-      detail.setAlpha(active ? 0.9 : 0.14);
-    });
-    if (flash) {
-      this.cameras.main.flash(90, this.phase ? 139 : 34, this.phase ? 92 : 211, this.phase ? 246 : 238, false);
-    }
-    this.emitState(true);
-  }
-
-  measure() {
-    if (this.completed || this.dying || this.zoneIndex === 0) {
-      return;
-    }
-    this.phase = this.phase === 0 ? 1 : 0;
-    this.applyPhase();
-  }
-
-  updateZoneAndCheckpoint() {
-    let nextZone = 0;
-    if (this.player.y < 1280) {
-      nextZone = 2;
-    } else if (this.player.y < 2320) {
-      nextZone = 1;
-    }
-
-    if (nextZone > this.checkpointZone) {
-      this.checkpointZone = nextZone;
-      this.phase = 0;
-      this.applyPhase();
-    }
-    if (nextZone !== this.zoneIndex) {
-      this.zoneIndex = nextZone;
-      this.emitState(true);
-    }
-  }
-
-  failRun() {
-    if (this.dying || this.completed) {
-      return;
-    }
-    this.dying = true;
-    this.deaths += 1;
-    this.player.body.enable = false;
-    this.player.setTint(0xff4f78);
-    this.cameras.main.shake(170, 0.012);
-    this.time.delayedCall(350, () => {
-      this.scene.restart({ checkpointZone: this.checkpointZone, deaths: this.deaths });
-    });
-  }
-
-  finishRun() {
-    if (this.dying || this.completed) {
-      return;
-    }
-    this.zoneIndex = 2;
-    this.checkpointZone = 2;
-    this.completed = true;
-    this.dying = false;
-    this.player.body.enable = false;
-    this.physics.pause();
-    this.cameras.main.stopFollow();
-    this.cameras.main.centerOn(GAME_WIDTH / 2, GAME_HEIGHT / 2);
-    this.emitState(true);
-    this.playThunderStrike(() => this.showCompletion());
-  }
-
-  playThunderStrike(onComplete) {
-    const camera = this.cameras.main;
-    const targetX = this.player.x;
-    const targetY = this.player.y;
-    const startY = -80;
-
-    camera.flash(150, 210, 245, 255, false);
-    camera.shake(320, 0.018);
-
-    [
-      { width: 10, color: 0x22d3ee, alpha: 0.18 },
-      { width: 5, color: 0x8bdcf3, alpha: 0.72 },
-      { width: 2, color: 0xffffff, alpha: 1 },
-    ].forEach(({ width, color, alpha }, layer) => {
-      const bolt = this.add.graphics().setDepth(60 + layer);
-      bolt.lineStyle(width, color, alpha);
-      bolt.beginPath();
-      bolt.moveTo(targetX + Phaser.Math.Between(-24, 24), startY);
-      const segments = 9;
-      for (let index = 1; index < segments; index += 1) {
-        const progress = index / segments;
-        const x = Phaser.Math.Linear(targetX, targetX + Phaser.Math.Between(-44, 44), 1 - progress);
-        bolt.lineTo(x, Phaser.Math.Linear(startY, targetY, progress));
-      }
-      bolt.lineTo(targetX, targetY);
-      bolt.strokePath();
-      this.tweens.add({
-        targets: bolt,
-        alpha: 0,
-        duration: 320,
-        delay: layer * 28,
-        onComplete: () => bolt.destroy(),
-      });
-    });
-
-    for (let index = 0; index < 12; index += 1) {
-      const spark = this.add.circle(targetX, targetY, Phaser.Math.Between(2, 5), 0x8bdcf3, 0.9)
-        .setDepth(64);
-      const angle = Phaser.Math.FloatBetween(Math.PI, Math.PI * 2);
-      const distance = Phaser.Math.Between(24, 74);
-      this.tweens.add({
-        targets: spark,
-        x: targetX + Math.cos(angle) * distance,
-        y: targetY + Math.sin(angle) * distance,
-        alpha: 0,
-        scale: 0.2,
-        duration: Phaser.Math.Between(260, 430),
-        onComplete: () => spark.destroy(),
-      });
-    }
-
-    this.time.delayedCall(360, onComplete);
-  }
-
-  showCompletion() {
-    const coherence = Math.max(0, 1000 - this.deaths * 60);
-    const centerX = this.cameras.main.midPoint.x;
-    const centerY = this.cameras.main.midPoint.y;
-
-    this.add.rectangle(centerX, centerY, 570, 220, 0x061019, 0.97)
-      .setStrokeStyle(2, 0x35e0b8, 1)
-      .setDepth(50);
-    this.add.text(centerX, centerY - 46, "SUMMIT REACHED", {
-      color: "#f8fafc",
-      fontFamily: "Arial, sans-serif",
-      fontSize: "31px",
-      fontStyle: "bold",
-      resolution: 2,
-    }).setOrigin(0.5).setDepth(51);
-    this.add.text(centerX, centerY + 15, `Coherence ${coherence}  ·  Retries ${this.deaths}`, {
-      color: "#8be8d1",
-      fontFamily: "Roboto Mono, monospace",
-      fontSize: "14px",
-      resolution: 2,
-    }).setOrigin(0.5).setDepth(51);
-    this.add.text(centerX, centerY + 55, "Press R to climb again", {
-      color: "#8ba2b5",
-      fontFamily: "Roboto Mono, monospace",
-      fontSize: "11px",
-      resolution: 2,
-    }).setOrigin(0.5).setDepth(51);
-  }
-
-  emitState(force = false) {
-    const playerY = this.player?.y ?? START_Y;
-    const altitude = Math.max(0, Math.min(100, Math.round(((START_Y - playerY) / (START_Y - 78)) * 100)));
-    const score = Math.max(0, (this.completed ? 1000 : altitude * 10) - this.deaths * 60);
-    const state = {
-      zone: this.zoneIndex + 1,
-      zoneName: ZONE_NAMES[this.zoneIndex],
-      phase: `|${this.phase}>`,
-      deaths: this.deaths,
-      altitude,
-      score,
-      completed: this.completed,
-    };
-    const key = `${state.zone}-${state.phase}-${state.deaths}-${state.altitude}-${state.score}-${state.completed}`;
-    if (force || key !== this.lastStatusKey) {
-      this.lastStatusKey = key;
-      this.callbacks.onState?.(state);
-    }
-  }
-
-  receiveInput(action, pressed = true) {
-    if (action === "left" || action === "right") {
-      this.external[action] = pressed;
-    } else if (pressed && action === "jump") {
-      this.pendingJump = true;
-    } else if (pressed && action === "measure") {
-      this.measure();
-    } else if (pressed && action === "restart") {
-      this.scene.restart({
-        checkpointZone: this.completed ? 0 : this.checkpointZone,
-        deaths: this.completed ? 0 : this.deaths,
-      });
-    }
-  }
-
-  update() {
-    if (!this.player?.body || this.completed || this.dying) {
-      if (Phaser.Input.Keyboard.JustDown(this.keys?.restart)) {
-        this.scene.restart({ checkpointZone: 0, deaths: 0 });
-      }
-      return;
-    }
-
-    const movingLeft = this.cursors.left.isDown || this.keys.left.isDown || this.external.left;
-    const movingRight = this.cursors.right.isDown || this.keys.right.isDown || this.external.right;
-    if (movingLeft === movingRight) {
-      this.player.body.setAccelerationX(0);
-    } else {
-      this.player.body.setAccelerationX(movingLeft ? -1400 : 1400);
-      this.player.setFlipX(movingLeft);
-    }
-
-    const grounded = this.player.body.blocked.down || this.player.body.touching.down;
-    const keyboardJump = Phaser.Input.Keyboard.JustDown(this.cursors.up)
-      || Phaser.Input.Keyboard.JustDown(this.keys.jump)
-      || Phaser.Input.Keyboard.JustDown(this.keys.space);
-    if (grounded) {
-      this.lastGroundedAt = this.time.now;
-    }
-    if (keyboardJump || this.pendingJump) {
-      this.jumpBufferedUntil = this.time.now + 220;
-    }
-    const canUseCoyoteTime = this.time.now - this.lastGroundedAt <= 150;
-    if (this.jumpBufferedUntil >= this.time.now && canUseCoyoteTime) {
-      this.player.body.setVelocityY(-620);
-      this.player.anims.stop();
-      this.player.setTexture("qd-mascot-rise");
-      this.player.setScale(MASCOT_SCALE * 0.94, MASCOT_SCALE * 1.07);
-      this.spawnMotionBurst("jump");
-      this.jumpBufferedUntil = 0;
-      this.lastGroundedAt = 0;
-    }
-    this.pendingJump = false;
-
-    const justLanded = grounded && !this.wasGrounded && this.previousVelocityY > 180;
-    if (justLanded) {
-      this.landingUntil = this.time.now + 115;
-      this.player.anims.stop();
-      this.player.setTexture("qd-mascot-land");
-      this.player.setScale(MASCOT_SCALE * 1.08, MASCOT_SCALE * 0.9);
-      this.spawnMotionBurst("land");
-    }
-
-    if (!grounded) {
-      this.player.anims.stop();
-      this.player.setTexture(this.player.body.velocity.y < 80 ? "qd-mascot-rise" : "qd-mascot-fall");
-      this.player.setScale(
-        MASCOT_SCALE * (this.player.body.velocity.y < 80 ? 0.94 : 1),
-        MASCOT_SCALE * (this.player.body.velocity.y < 80 ? 1.07 : 1.02),
+  const barTexture = labelTexture("θ 0  straight", "#9fb4d6");
+  const crossTexture = labelTexture("θ π  cross", "#ffb36b");
+  const mzis = [];
+  layout.pairs.forEach((columnPairs, c) => {
+    columnPairs.forEach((a, index) => {
+      const centerX = (lateral(layout, a) + lateral(layout, a + 1)) / 2;
+      const centerZ = -(columnStart(c) + MZI_LENGTH / 2);
+      const panelGeometry = new THREE.BoxGeometry(SPACING * 2 - 0.5, 0.04, MZI_LENGTH - 0.6);
+      const panel = new THREE.Mesh(
+        panelGeometry,
+        new THREE.MeshBasicMaterial({ color: COLORS.panel, transparent: true, opacity: 0.55 }),
       );
-    } else if (this.time.now < this.landingUntil) {
-      this.player.anims.stop();
-      this.player.setTexture("qd-mascot-land");
-    } else if (Math.abs(this.player.body.velocity.x) > 28) {
-      this.player.setScale(MASCOT_SCALE);
-      this.player.play("qd-mascot-run", true);
-    } else {
-      this.player.setScale(MASCOT_SCALE);
-      this.player.play("qd-mascot-idle", true);
-    }
+      panel.position.set(centerX, 0.0, centerZ);
+      chip.add(panel);
+      const edge = new THREE.LineSegments(
+        new THREE.EdgesGeometry(panelGeometry),
+        new THREE.LineBasicMaterial({ color: COLORS.panelEdge }),
+      );
+      edge.position.copy(panel.position);
+      chip.add(edge);
 
-    if (Phaser.Input.Keyboard.JustDown(this.keys.measure)) {
-      this.measure();
-    }
-    if (Phaser.Input.Keyboard.JustDown(this.keys.restart)) {
-      this.scene.restart({ checkpointZone: this.checkpointZone, deaths: this.deaths });
-    }
+      // Heater over the left arm, with two contact pads.
+      const heaterMaterial = new THREE.MeshBasicMaterial({ color: COLORS.gold });
+      const heater = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.1, 2.2), heaterMaterial);
+      heater.position.set(lateral(layout, a), 0.24, centerZ);
+      chip.add(heater);
+      [-0.8, 0.8].forEach((dz) => {
+        const stem = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.05, 0.05), heaterMaterial);
+        stem.scale.set(12, 1, 1);
+        stem.position.set(lateral(layout, a) - 0.45, 0.24, centerZ + dz);
+        chip.add(stem);
+        const pad = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.12, 0.34), heaterMaterial);
+        pad.position.set(lateral(layout, a) - 0.82, 0.24, centerZ + dz);
+        chip.add(pad);
+      });
 
-    this.playerGlow.setPosition(this.player.x, this.player.y).setAlpha(grounded ? 0.1 : 0.2);
-    this.updateZoneAndCheckpoint();
+      const label = labelSprite(barTexture, 0.85);
+      label.position.set(centerX, 1.3, centerZ - 3.4);
+      chip.add(label);
 
-    this.fallingPhotons?.getChildren().forEach((photon) => {
-      if (photon.active && photon.y > this.cameras.main.worldView.bottom + 70) {
-        photon.destroy();
-      }
+      mzis.push({
+        column: c,
+        left: a,
+        cross: layout.initialCross[c][index],
+        panel,
+        edge,
+        heaterMaterial,
+        label,
+        barTexture,
+        crossTexture,
+      });
     });
+  });
 
-    this.emitState();
+  const detectors = [];
+  for (let m = 0; m < layout.modes; m += 1) {
+    const isTarget = m === layout.target;
+    const x = lateral(layout, m);
+    const z = -(length + 2.4);
+    const geometry = new THREE.BoxGeometry(SPACING - 0.5, 0.5, 3);
+    const body = new THREE.Mesh(
+      geometry,
+      new THREE.MeshBasicMaterial({
+        color: isTarget ? 0x4a3a08 : COLORS.detector,
+        transparent: true,
+        opacity: 0.85,
+      }),
+    );
+    body.position.set(x, 0.25, z);
+    chip.add(body);
+    const edge = new THREE.LineSegments(
+      new THREE.EdgesGeometry(geometry),
+      new THREE.LineBasicMaterial({ color: isTarget ? COLORS.target : COLORS.detectorEdge }),
+    );
+    edge.position.copy(body.position);
+    chip.add(edge);
 
-    this.wasGrounded = grounded;
-    this.previousVelocityY = this.player.body.velocity.y;
-
-    if (this.player.y > this.cameras.main.scrollY + GAME_HEIGHT + 115) {
-      this.failRun();
+    // Meander on top of the detector.
+    const meander = [];
+    for (let i = 0; i <= 8; i += 1) {
+      const side = i % 2 === 0 ? -0.55 : 0.55;
+      meander.push(new THREE.Vector3(x - 0.6 + i * 0.15, 0.52, z + side));
+      meander.push(new THREE.Vector3(x - 0.6 + (i + 1) * 0.15, 0.52, z + side));
     }
+    chip.add(
+      new THREE.Line(
+        new THREE.BufferGeometry().setFromPoints(meander),
+        new THREE.LineBasicMaterial({ color: isTarget ? 0xfff1a8 : 0xc7d2fe }),
+      ),
+    );
+
+    const name = labelSprite(labelTexture(`d${m}`, isTarget ? "#facc15" : "#34d399"), 0.8);
+    name.position.set(x, 1.6, z);
+    chip.add(name);
+
+    let beacon = null;
+    if (isTarget) {
+      beacon = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.5, 0.9, 16, 20, 1, true),
+        new THREE.MeshBasicMaterial({
+          color: COLORS.target,
+          transparent: true,
+          opacity: 0.2,
+          blending: THREE.AdditiveBlending,
+          side: THREE.DoubleSide,
+          depthWrite: false,
+        }),
+      );
+      beacon.position.set(x, 8, z);
+      chip.add(beacon);
+    }
+    detectors.push({ body, beacon });
   }
+
+  return { chip, mzis, detectors };
 }
 
 export function createQuantumDevilGame(container, callbacks = {}) {
-  const scene = new QuantumDevilScene(callbacks);
-  const game = new Phaser.Game({
-    type: Phaser.AUTO,
-    parent: container,
-    width: GAME_WIDTH * RENDER_SCALE,
-    height: GAME_HEIGHT * RENDER_SCALE,
-    transparent: false,
-    backgroundColor: "#03070b",
-    physics: {
-      default: "arcade",
-      arcade: {
-        gravity: { y: 1150 },
-        debug: false,
-      },
-    },
-    scale: {
-      mode: Phaser.Scale.FIT,
-      autoCenter: Phaser.Scale.CENTER_BOTH,
-    },
-    render: {
-      antialias: true,
-      pixelArt: false,
-      roundPixels: true,
-    },
-    scene,
-  });
+  let renderer;
+  try {
+    renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+  } catch {
+    callbacks.onError?.("This browser could not start 3D graphics (WebGL).");
+    return { destroy() {}, input() {} };
+  }
+
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setClearColor(COLORS.background);
+  container.appendChild(renderer.domElement);
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(55, 4 / 3, 0.1, 600);
+
+  const glow = glowTexture();
+  const photon = new THREE.Group();
+  const core = new THREE.Mesh(
+    new THREE.SphereGeometry(0.2, 20, 14),
+    new THREE.MeshBasicMaterial({ color: 0xffffff }),
+  );
+  const halo = new THREE.Sprite(
+    new THREE.SpriteMaterial({
+      map: glow,
+      transparent: true,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+      depthTest: false,
+    }),
+  );
+  halo.scale.set(2.6, 2.6, 1);
+  photon.add(core, halo);
+  scene.add(photon);
+
+  const TRAIL = 36;
+  const trailPositions = new Float32Array(TRAIL * 3);
+  const trailGeometry = new THREE.BufferGeometry();
+  trailGeometry.setAttribute("position", new THREE.BufferAttribute(trailPositions, 3));
+  const trail = new THREE.Line(
+    trailGeometry,
+    new THREE.LineBasicMaterial({ color: 0xbfeaff, transparent: true, opacity: 0.7 }),
+  );
+  trail.frustumCulled = false;
+  scene.add(trail);
+
+  const state = {
+    level: 0,
+    score: 0,
+    lost: 0,
+    phase: "intro", // intro | run | hit | miss | done
+    timer: 0,
+    u: -4,
+    mode: 0,
+    x: 0,
+    brightness: 100,
+    message: "",
+  };
+  let layout = null;
+  let built = null;
+  let disposed = false;
+  let lastEmit = "";
+  const cameraPosition = new THREE.Vector3();
+  const cameraTarget = new THREE.Vector3();
+
+  function emit() {
+    const payload = {
+      level: state.level + 1,
+      levels: LEVELS.length,
+      target: layout ? `d${layout.target}` : "",
+      mode: `d${state.mode}`,
+      brightness: Math.max(0, Math.round(state.brightness)),
+      score: Math.round(state.score),
+      lost: state.lost,
+      phase: state.phase,
+      message: state.message,
+      completed: state.phase === "done",
+    };
+    const key = JSON.stringify(payload);
+    if (key !== lastEmit) {
+      lastEmit = key;
+      callbacks.onState?.(payload);
+    }
+  }
+
+  function applyMziLook(mzi, active) {
+    mzi.label.material.map = mzi.cross ? mzi.crossTexture : mzi.barTexture;
+    const texture = mzi.label.material.map;
+    mzi.label.scale.set(0.85 * texture.userData.aspect, 0.85, 1);
+    mzi.label.material.opacity = active ? 1 : 0.45;
+    mzi.heaterMaterial.color.setHex(mzi.cross ? COLORS.goldHot : COLORS.gold);
+    mzi.edge.material.color.setHex(active ? COLORS.panelActive : COLORS.panelEdge);
+    mzi.panel.material.opacity = active ? 0.9 : 0.55;
+    mzi.panel.material.color.setHex(active ? 0x123a55 : COLORS.panel);
+  }
+
+  function nextMzi() {
+    if (!built) return null;
+    for (let c = 0; c < layout.columns; c += 1) {
+      const lockU = columnStart(c) + MZI_LENGTH * LOCK_T;
+      if (lockU <= state.u) continue;
+      const found = built.mzis.find(
+        (mzi) => mzi.column === c && (mzi.left === state.mode || mzi.left + 1 === state.mode),
+      );
+      if (found) return found;
+    }
+    return null;
+  }
+
+  function refreshMzis() {
+    const active = state.phase === "run" || state.phase === "intro" ? nextMzi() : null;
+    built?.mzis.forEach((mzi) => applyMziLook(mzi, mzi === active));
+  }
+
+  function resetRun() {
+    state.u = -4;
+    state.mode = layout.startMode;
+    state.x = lateral(layout, state.mode);
+    state.brightness = 100;
+    built.mzis.forEach((mzi) => {
+      const index = layout.pairs[mzi.column].indexOf(mzi.left);
+      mzi.cross = layout.initialCross[mzi.column][index];
+    });
+    for (let i = 0; i < TRAIL; i += 1) {
+      trailPositions[i * 3] = state.x;
+      trailPositions[i * 3 + 1] = 0.3;
+      trailPositions[i * 3 + 2] = -state.u;
+    }
+    state.phase = "intro";
+    state.timer = 0;
+    state.message = `Chip ${state.level + 1} of ${LEVELS.length}. Reach detector d${layout.target}.`;
+    refreshMzis();
+    emit();
+  }
+
+  function loadLevel(index) {
+    if (built) {
+      scene.remove(built.chip);
+      disposeTree(built.chip);
+    }
+    state.level = index;
+    layout = makeLayout(index);
+    built = buildChip(layout);
+    scene.add(built.chip);
+    resetRun();
+  }
+
+  function startRun() {
+    if (state.phase !== "intro") return;
+    state.phase = "run";
+    state.message = "";
+    emit();
+  }
+
+  function finish(phase, message) {
+    state.phase = phase;
+    state.timer = 0;
+    state.message = message;
+    refreshMzis();
+    emit();
+  }
+
+  function setExit(side) {
+    if (state.phase === "intro") startRun();
+    if (state.phase !== "run") return;
+    const mzi = nextMzi();
+    if (!mzi) return;
+    if (side === "toggle") {
+      mzi.cross = !mzi.cross;
+    } else {
+      const wanted = side === "left" ? mzi.left : mzi.left + 1;
+      mzi.cross = wanted !== state.mode;
+    }
+    refreshMzis();
+  }
+
+  function restart() {
+    if (state.phase === "done") {
+      state.score = 0;
+      state.lost = 0;
+      loadLevel(0);
+    } else {
+      resetRun();
+    }
+  }
+
+  function receive(action) {
+    if (action === "left" || action === "right" || action === "toggle") setExit(action);
+    else if (action === "restart") restart();
+    else if (action === "start") {
+      if (state.phase === "done") restart();
+      else startRun();
+    }
+  }
+
+  function step(dt) {
+    state.timer += dt;
+    if (state.phase === "intro") {
+      if (state.timer > 4) startRun();
+      return;
+    }
+    if (state.phase === "hit") {
+      if (state.timer > 1.8) {
+        if (state.level + 1 < LEVELS.length) loadLevel(state.level + 1);
+        else finish("done", `All ${LEVELS.length} chips routed. Score ${Math.round(state.score)}.`);
+      }
+      return;
+    }
+    if (state.phase === "miss") {
+      if (state.timer > 2) resetRun();
+      return;
+    }
+    if (state.phase !== "run") return;
+
+    const previousU = state.u;
+    state.u += layout.speed * dt;
+
+    for (let c = 0; c < layout.columns; c += 1) {
+      const lockU = columnStart(c) + MZI_LENGTH * LOCK_T;
+      if (previousU < lockU && state.u >= lockU) {
+        const mzi = built.mzis.find(
+          (item) => item.column === c && (item.left === state.mode || item.left + 1 === state.mode),
+        );
+        if (mzi?.cross) state.mode = state.mode === mzi.left ? mzi.left + 1 : mzi.left;
+        refreshMzis();
+      }
+      const gapFrom = columnStart(c) + MZI_LENGTH;
+      const gapTo = columnStart(c + 1);
+      if (layout.lossy[c][state.mode] && state.u > gapFrom && previousU < gapTo) {
+        const travelled = Math.min(state.u, gapTo) - Math.max(previousU, gapFrom);
+        state.brightness -= (LOSS_PER_SEGMENT * travelled) / GAP_LENGTH;
+      }
+    }
+
+    if (state.brightness <= 0) {
+      state.brightness = 0;
+      state.lost += 1;
+      finish("miss", "Photon absorbed. Too much loss on that route.");
+      return;
+    }
+
+    if (state.u >= chipLength(layout) + 1.2) {
+      if (state.mode === layout.target) {
+        state.score += 100 * (state.level + 1) + state.brightness;
+        finish("hit", `Click. Detected at d${layout.target}.`);
+      } else {
+        state.lost += 1;
+        finish("miss", `Wrong detector: d${state.mode}. Target was d${layout.target}.`);
+      }
+      return;
+    }
+    emit();
+  }
+
+  function draw(dt, time) {
+    const targetX = guideX(layout, state.mode, state.u);
+    state.x += (targetX - state.x) * Math.min(1, dt * 16);
+    photon.position.set(state.x, 0.3, -state.u);
+    const glowScale = 0.9 + 1.9 * (state.brightness / 100);
+    halo.scale.set(glowScale, glowScale, 1);
+    photon.visible = state.phase !== "miss" || state.timer < 0.25;
+
+    trailPositions.copyWithin(3, 0, (TRAIL - 1) * 3);
+    trailPositions[0] = photon.position.x;
+    trailPositions[1] = photon.position.y;
+    trailPositions[2] = photon.position.z;
+    trailGeometry.attributes.position.needsUpdate = true;
+
+    const pulse = 0.5 + 0.5 * Math.sin(time * 4);
+    built.detectors.forEach((detector) => {
+      if (detector.beacon) detector.beacon.material.opacity = 0.12 + 0.16 * pulse;
+    });
+
+    const aspect = camera.aspect;
+    const narrow = aspect < 1 ? 1.6 : 1;
+    const wide = layout.modes > 4 ? 1.35 : 1;
+    const length = chipLength(layout);
+    const followPosition = new THREE.Vector3(
+      state.x * 0.6,
+      8.2 * narrow * wide,
+      -state.u + 7 * narrow * wide,
+    );
+    const followTarget = new THREE.Vector3(state.x * 0.8, 0, -state.u - 11);
+
+    if (state.phase === "intro") {
+      // Sweep from a view of the whole chip down to the photon.
+      const k = smooth(1.2, 3.8, state.timer);
+      const overviewPosition = new THREE.Vector3(0, length * 0.42 * narrow + 8, 6 + length * 0.12);
+      const overviewTarget = new THREE.Vector3(0, 0, -length * 0.5);
+      cameraPosition.lerpVectors(overviewPosition, followPosition, k);
+      cameraTarget.lerpVectors(overviewTarget, followTarget, k);
+    } else {
+      cameraPosition.lerp(followPosition, Math.min(1, dt * 5));
+      cameraTarget.lerp(followTarget, Math.min(1, dt * 5));
+    }
+    camera.position.copy(cameraPosition);
+    camera.lookAt(cameraTarget);
+    renderer.render(scene, camera);
+  }
+
+  function resize() {
+    const width = container.clientWidth || 800;
+    const height = container.clientHeight || 600;
+    renderer.setSize(width, height, false);
+    camera.aspect = width / height;
+    camera.updateProjectionMatrix();
+  }
+
+  const keyMap = {
+    ArrowLeft: "left",
+    a: "left",
+    A: "left",
+    ArrowRight: "right",
+    d: "right",
+    D: "right",
+    " ": "toggle",
+    ArrowUp: "toggle",
+    w: "toggle",
+    W: "toggle",
+    r: "restart",
+    R: "restart",
+    Enter: "start",
+  };
+  function onKeyDown(event) {
+    const action = keyMap[event.key];
+    if (!action || event.metaKey || event.ctrlKey || event.altKey) return;
+    event.preventDefault();
+    if (!event.repeat) receive(action);
+  }
+
+  const observer = new ResizeObserver(resize);
+  observer.observe(container);
+  window.addEventListener("keydown", onKeyDown);
+  renderer.domElement.addEventListener("pointerdown", () => receive("start"));
+
+  loadLevel(0);
+  resize();
+  cameraPosition.set(0, 20, 10);
+
+  let previous = performance.now();
+  function frame(now) {
+    if (disposed) return;
+    const dt = Math.min(0.05, (now - previous) / 1000);
+    previous = now;
+    step(dt);
+    draw(dt, now / 1000);
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+  callbacks.onReady?.();
 
   return {
     destroy() {
-      game.destroy(true);
+      disposed = true;
+      observer.disconnect();
+      window.removeEventListener("keydown", onKeyDown);
+      if (built) disposeTree(built.chip);
+      disposeTree(photon);
+      trailGeometry.dispose();
+      trail.material.dispose();
+      glow.dispose();
+      renderer.dispose();
+      renderer.domElement.remove();
     },
     input(action, pressed = true) {
-      const activeScene = game.scene.getScene("quantum-devil");
-      activeScene?.receiveInput(action, pressed);
+      if (pressed) receive(action);
     },
+    // Used by automated checks only.
+    debug: () => ({ ...state, target: layout.target, mzis: built.mzis.map((m) => ({ c: m.column, left: m.left, cross: m.cross })), lossy: layout.lossy }),
   };
 }
