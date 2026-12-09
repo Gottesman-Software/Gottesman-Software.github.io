@@ -363,21 +363,21 @@ const studioSurfaces = [
     repoHref: "https://github.com/Gottesman-Software/SchroSIM",
   },
   {
-    name: "LiDMaS+ Decoder Workbench",
+    name: "LiDMaS+ Studio",
     icon: "Ld",
-    eyebrow: "Decoder replay and benchmark evidence",
-    status: "Online workbench",
+    eyebrow: "Surface-GKP decoding, shot by shot",
+    status: "Online studio",
     image: "/assets/software/lidmas-ui-active-development.webp",
     imageAlt: "LiDMaS+ UI preview",
     copy:
-      "Run decoder examples in the browser, inspect the settings behind each result, and compare replayable benchmark evidence without installing the full toolkit.",
+      "Watch a surface-GKP code decode one shot at a time in 3D or 2D, on the LiDMaS+ C++ engine running in your browser, with nothing to install.",
     points: [
-      "Open example syndrome streams and decoder configurations",
-      "Inspect run provenance, seeds, warnings, and logical-error summaries",
-      "Compare benchmark artifacts for research claims",
+      "Planar surface code at distances 3 to 21, hard and analog matching side by side",
+      "Live trials, error rates with confidence intervals, and a printable analysis report",
+      "Every shot reproducible in the native engine from its seed",
     ],
     primaryPath: "/studio/lidmas",
-    primaryLabel: "Open LiDMaS+ Workbench",
+    primaryLabel: "Open LiDMaS+ Studio",
     repoHref: "https://github.com/Gottesman-Software/lidmas_cpp",
   },
   {
@@ -450,11 +450,6 @@ const studioRailItems = [
     label: "LiDMaS+",
     icon: "Ld",
     href: "/studio/lidmas",
-  },
-  {
-    label: "Workbench",
-    icon: "Wb",
-    href: "/studio/lidmas-workbench",
   },
   ...(enableLidmasLiveRoute
     ? [
@@ -1319,12 +1314,12 @@ const validRoutePaths = new Set([
   ...routePaths,
   "/studio/schrosim",
   "/studio/lidmas",
-  "/studio/lidmas-workbench",
   ...(enableLidmasLiveRoute ? ["/studio/lidmas-live"] : []),
 ]);
 const routeAliases = new Map([
   ["/funders", "/research"],
   ["/studio/lidmas-decoder", "/studio/lidmas"],
+  ["/studio/lidmas-workbench", "/studio/lidmas"],
   ["/support", "/research"],
 ]);
 let activeSpringScrollFrame = 0;
@@ -2316,7 +2311,6 @@ function StudioRailLink({ item, onNavigate, route }) {
 
 function StudioPage({ onNavigate, route }) {
   const isLidmasStudio = route === "/studio/lidmas";
-  const isLidmasWorkbench = route === "/studio/lidmas-workbench";
   const isLidmasLiveWorkbench = route === "/studio/lidmas-live";
   const isSchrosimWorkbench = route === "/studio/schrosim";
 
@@ -2346,8 +2340,8 @@ function StudioPage({ onNavigate, route }) {
           <StudioSchrosimWorkbench />
         ) : isLidmasStudio ? (
           <StudioLidmasStudio />
-        ) : isLidmasWorkbench || isLidmasLiveWorkbench ? (
-          <StudioEmbeddedWorkbench mode={isLidmasLiveWorkbench ? "live" : "public"} />
+        ) : isLidmasLiveWorkbench ? (
+          <StudioEmbeddedWorkbench mode="live" />
         ) : (
           <>
             <section className="studio-platform-hero">

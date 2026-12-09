@@ -6794,6 +6794,52 @@ h3 {
   }
 }
 
+/* A Studio app page fits the window exactly: the rail, the app frame and the compact footer share
+   the height, so the page itself never scrolls (the app scrolls inside its frame if it needs to). */
+@media (min-width: 761px) {
+  #root:has(.studio-app-route) {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+  }
+
+  #root:has(.studio-app-route) > main,
+  #root:has(.studio-app-route) .studio-platform,
+  #root:has(.studio-app-route) .studio-app-route {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  #root:has(.studio-app-route) .studio-rail {
+    flex: 0 0 auto;
+  }
+
+  #root:has(.studio-app-route) .studio-platform-main,
+  #root:has(.studio-app-route) .studio-app-frame-shell {
+    display: flex;
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+
+  #root:has(.studio-app-route) .studio-app-route {
+    width: 100%;
+  }
+
+  #root:has(.studio-app-route) .studio-app-frame {
+    flex: 1 1 auto;
+    height: auto;
+    min-height: 0;
+  }
+
+  #root:has(.studio-app-route) > .site-footer {
+    flex: 0 0 auto;
+  }
+}
+
 /* ---------- Site footer ---------- */
 .site-footer {
   border-top: 1px solid rgba(34, 211, 238, 0.35);

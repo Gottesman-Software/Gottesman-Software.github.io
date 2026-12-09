@@ -26,11 +26,6 @@ export const routeMeta = {
     description:
       "Watch a surface-GKP code decode one shot at a time in 3D, at code distances 3 to 21, compare hard and analog matching side by side, and run live trials on the LiDMaS+ engine in the browser.",
   },
-  "/studio/lidmas-workbench": {
-    title: "LiDMaS+ Decoder Workbench | Gottesman Studio",
-    description:
-      "Run the public LiDMaS+ decoder workbench with replay examples, benchmark evidence, and explicit run provenance.",
-  },
   "/studio/lidmas-live": {
     title: "LiDMaS+ Live API Workbench | Gottesman Studio",
     description:
