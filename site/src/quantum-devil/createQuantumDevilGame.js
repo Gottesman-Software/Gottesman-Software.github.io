@@ -13,12 +13,20 @@ const GAP_LENGTH = 7;
 const LOCK_T = 0.75; // point inside an MZI where its setting is applied
 const LOSS_PER_SEGMENT = 34;
 
+const DRIFT_PERIOD = 1.5; // seconds between flips of an unstable interferometer
+const BOOST = 1.9;
+const BRAKE = 0.55;
+
+// locked / drift are the share of interferometers that are fixed or unstable.
 const LEVELS = [
-  { modes: 2, columns: 2, speed: 5.5, lossy: 1 },
-  { modes: 4, columns: 3, speed: 6.5, lossy: 3 },
-  { modes: 4, columns: 5, speed: 7.5, lossy: 6 },
-  { modes: 8, columns: 5, speed: 8, lossy: 11 },
-  { modes: 8, columns: 7, speed: 9.5, lossy: 18 },
+  { modes: 2, columns: 2, speed: 5.5, lossy: 1, locked: 0, drift: 0, pickups: 1 },
+  { modes: 4, columns: 3, speed: 6.5, lossy: 3, locked: 0, drift: 0, pickups: 2 },
+  { modes: 4, columns: 5, speed: 7.5, lossy: 6, locked: 0.18, drift: 0, pickups: 2 },
+  { modes: 6, columns: 5, speed: 8, lossy: 9, locked: 0.2, drift: 0.12, pickups: 3 },
+  { modes: 8, columns: 5, speed: 8.5, lossy: 13, locked: 0.22, drift: 0.15, pickups: 3 },
+  { modes: 8, columns: 7, speed: 9.5, lossy: 20, locked: 0.25, drift: 0.2, pickups: 4 },
+  { modes: 8, columns: 9, speed: 10.5, lossy: 28, locked: 0.3, drift: 0.25, pickups: 5 },
+  { modes: 10, columns: 10, speed: 11.5, lossy: 40, locked: 0.3, drift: 0.3, pickups: 6 },
 ];
 
 const COLORS = {
@@ -28,6 +36,9 @@ const COLORS = {
   guideGlow: 0x38bdf8,
   loss: 0xf43f5e,
   gold: 0xe7a941,
+  locked: 0x8b93a7,
+  drift: 0xd946ef,
+  pickup: 0xfde047,
   goldHot: 0xff7a1a,
   panel: 0x1b2145,
   panelEdge: 0x4f56c8,
@@ -63,9 +74,14 @@ function makeLayout(levelIndex) {
   let mode = Math.floor(Math.random() * modes);
   const startMode = mode;
   const safe = [];
+  const solution = new Map(); // "column:left" -> cross state used by the safe route
   for (let c = 0; c < columns; c += 1) {
     const a = pairs[c].find((left) => left === mode || left + 1 === mode);
-    if (a !== undefined && Math.random() < 0.5) mode = mode === a ? a + 1 : a;
+    if (a !== undefined) {
+      const cross = Math.random() < 0.5;
+      solution.set(`${c}:${a}`, cross);
+      if (cross) mode = mode === a ? a + 1 : a;
+    }
     safe.push(mode);
   }
   const target = mode;
@@ -86,8 +102,25 @@ function makeLayout(levelIndex) {
     lossy[c][m] = true;
   });
 
+  const pickups = candidates
+    .slice(spec.lossy)
+    .filter(([c, m]) => !(c === columns - 1 && m !== target))
+    .slice(0, spec.pickups);
+
   const initialCross = pairs.map((columnPairs) => columnPairs.map(() => Math.random() < 0.5));
-  return { ...spec, pairs, lossy, startMode, target, initialCross };
+  // kind: "free" (player sets it), "locked" (fixed), "drift" (flips on a timer).
+  const kinds = pairs.map((columnPairs, c) =>
+    columnPairs.map((a, index) => {
+      const roll = Math.random();
+      if (roll < spec.locked) {
+        const key = `${c}:${a}`;
+        if (solution.has(key)) initialCross[c][index] = solution.get(key);
+        return "locked";
+      }
+      return roll < spec.locked + spec.drift ? "drift" : "free";
+    }),
+  );
+  return { ...spec, pairs, lossy, pickups, startMode, target, initialCross, kinds };
 }
 
 const columnStart = (c) => LEAD_IN + c * (MZI_LENGTH + GAP_LENGTH);
@@ -236,8 +269,11 @@ function buildChip(layout) {
     });
   });
 
-  const barTexture = labelTexture("θ 0  straight", "#9fb4d6");
-  const crossTexture = labelTexture("θ π  cross", "#ffb36b");
+  const textures = {
+    free: [labelTexture("θ 0  straight", "#9fb4d6"), labelTexture("θ π  cross", "#ffb36b")],
+    locked: [labelTexture("locked  straight", "#aab2c5"), labelTexture("locked  cross", "#aab2c5")],
+    drift: [labelTexture("drifting  straight", "#f0abfc"), labelTexture("drifting  cross", "#f0abfc")],
+  };
   const mzis = [];
   layout.pairs.forEach((columnPairs, c) => {
     columnPairs.forEach((a, index) => {
@@ -272,6 +308,8 @@ function buildChip(layout) {
         chip.add(pad);
       });
 
+      const kind = layout.kinds[c][index];
+      const [barTexture, crossTexture] = textures[kind];
       const label = labelSprite(barTexture, 0.85);
       label.position.set(centerX, 1.3, centerZ - 3.4);
       chip.add(label);
@@ -280,6 +318,8 @@ function buildChip(layout) {
         column: c,
         left: a,
         cross: layout.initialCross[c][index],
+        kind,
+        phaseOffset: Math.random() * DRIFT_PERIOD,
         panel,
         edge,
         heaterMaterial,
@@ -288,6 +328,15 @@ function buildChip(layout) {
         crossTexture,
       });
     });
+  });
+
+  const pickupMaterial = new THREE.MeshBasicMaterial({ color: COLORS.pickup });
+  const pickups = layout.pickups.map(([c, m]) => {
+    const mesh = new THREE.Mesh(new THREE.OctahedronGeometry(0.3), pickupMaterial);
+    const u = columnStart(c) + MZI_LENGTH + GAP_LENGTH / 2;
+    mesh.position.set(lateral(layout, m), 0.55, -u);
+    chip.add(mesh);
+    return { column: c, mode: m, u, mesh, taken: false };
   });
 
   const detectors = [];
@@ -350,7 +399,7 @@ function buildChip(layout) {
     detectors.push({ body, beacon });
   }
 
-  return { chip, mzis, detectors };
+  return { chip, mzis, detectors, pickups };
 }
 
 export function createQuantumDevilGame(container, callbacks = {}) {
@@ -410,7 +459,11 @@ export function createQuantumDevilGame(container, callbacks = {}) {
     x: 0,
     brightness: 100,
     message: "",
+    throttle: 1,
+    elapsed: 0,
+    bonus: 0,
   };
+  const held = { fast: false, slow: false };
   let layout = null;
   let built = null;
   let disposed = false;
@@ -425,6 +478,7 @@ export function createQuantumDevilGame(container, callbacks = {}) {
       target: layout ? `d${layout.target}` : "",
       mode: `d${state.mode}`,
       brightness: Math.max(0, Math.round(state.brightness)),
+      speed: state.throttle.toFixed(1),
       score: Math.round(state.score),
       lost: state.lost,
       phase: state.phase,
@@ -444,7 +498,9 @@ export function createQuantumDevilGame(container, callbacks = {}) {
     mzi.label.scale.set(0.85 * texture.userData.aspect, 0.85, 1);
     mzi.label.material.opacity = active ? 1 : 0.45;
     mzi.heaterMaterial.color.setHex(mzi.cross ? COLORS.goldHot : COLORS.gold);
-    mzi.edge.material.color.setHex(active ? COLORS.panelActive : COLORS.panelEdge);
+    const idleEdge =
+      mzi.kind === "locked" ? COLORS.locked : mzi.kind === "drift" ? COLORS.drift : COLORS.panelEdge;
+    mzi.edge.material.color.setHex(active && mzi.kind !== "locked" ? COLORS.panelActive : idleEdge);
     mzi.panel.material.opacity = active ? 0.9 : 0.55;
     mzi.panel.material.color.setHex(active ? 0x123a55 : COLORS.panel);
   }
@@ -472,6 +528,12 @@ export function createQuantumDevilGame(container, callbacks = {}) {
     state.mode = layout.startMode;
     state.x = lateral(layout, state.mode);
     state.brightness = 100;
+    state.throttle = 1;
+    state.elapsed = 0;
+    built.pickups.forEach((pickup) => {
+      pickup.taken = false;
+      pickup.mesh.visible = true;
+    });
     built.mzis.forEach((mzi) => {
       const index = layout.pairs[mzi.column].indexOf(mzi.left);
       mzi.cross = layout.initialCross[mzi.column][index];
@@ -519,7 +581,7 @@ export function createQuantumDevilGame(container, callbacks = {}) {
     if (state.phase === "intro") startRun();
     if (state.phase !== "run") return;
     const mzi = nextMzi();
-    if (!mzi) return;
+    if (!mzi || mzi.kind === "locked") return;
     if (side === "toggle") {
       mzi.cross = !mzi.cross;
     } else {
@@ -539,7 +601,13 @@ export function createQuantumDevilGame(container, callbacks = {}) {
     }
   }
 
-  function receive(action) {
+  function receive(action, pressed = true) {
+    if (action === "fast" || action === "slow") {
+      held[action] = pressed;
+      if (pressed && state.phase === "intro") startRun();
+      return;
+    }
+    if (!pressed) return;
     if (action === "left" || action === "right" || action === "toggle") setExit(action);
     else if (action === "restart") restart();
     else if (action === "start") {
@@ -567,8 +635,34 @@ export function createQuantumDevilGame(container, callbacks = {}) {
     }
     if (state.phase !== "run") return;
 
+    const wanted = held.fast && !held.slow ? BOOST : held.slow && !held.fast ? BRAKE : 1;
+    state.throttle += (wanted - state.throttle) * Math.min(1, dt * 4);
+    state.elapsed += dt;
+
+    let drifted = false;
+    built.mzis.forEach((mzi) => {
+      if (mzi.kind !== "drift") return;
+      const before = Math.floor((state.elapsed - dt + mzi.phaseOffset) / DRIFT_PERIOD);
+      const after = Math.floor((state.elapsed + mzi.phaseOffset) / DRIFT_PERIOD);
+      if (after !== before) {
+        mzi.cross = !mzi.cross;
+        drifted = true;
+      }
+    });
+    if (drifted) refreshMzis();
+
     const previousU = state.u;
-    state.u += layout.speed * dt;
+    state.u += layout.speed * state.throttle * dt;
+
+    built.pickups.forEach((pickup) => {
+      if (pickup.taken || pickup.mode !== state.mode) return;
+      if (previousU < pickup.u && state.u >= pickup.u) {
+        pickup.taken = true;
+        pickup.mesh.visible = false;
+        state.score += 50;
+        state.brightness = Math.min(100, state.brightness + 15);
+      }
+    });
 
     for (let c = 0; c < layout.columns; c += 1) {
       const lockU = columnStart(c) + MZI_LENGTH * LOCK_T;
@@ -596,8 +690,15 @@ export function createQuantumDevilGame(container, callbacks = {}) {
 
     if (state.u >= chipLength(layout) + 1.2) {
       if (state.mode === layout.target) {
-        state.score += 100 * (state.level + 1) + state.brightness;
-        finish("hit", `Click. Detected at d${layout.target}.`);
+        const par = (chipLength(layout) + 5) / layout.speed;
+        state.bonus = Math.max(0, Math.round((par - state.elapsed) * 25));
+        state.score += 100 * (state.level + 1) + state.brightness + state.bonus;
+        finish(
+          "hit",
+          state.bonus > 0
+            ? `Click. Detected at d${layout.target}. Speed bonus +${state.bonus}.`
+            : `Click. Detected at d${layout.target}.`,
+        );
       } else {
         state.lost += 1;
         finish("miss", `Wrong detector: d${state.mode}. Target was d${layout.target}.`);
@@ -621,6 +722,15 @@ export function createQuantumDevilGame(container, callbacks = {}) {
     trailPositions[2] = photon.position.z;
     trailGeometry.attributes.position.needsUpdate = true;
 
+    built.pickups.forEach((pickup) => {
+      pickup.mesh.rotation.y = time * 2.4;
+      pickup.mesh.position.y = 0.55 + 0.1 * Math.sin(time * 3 + pickup.u);
+    });
+    const fov = 55 + (state.phase === "run" ? (state.throttle - 1) * 16 : 0);
+    if (Math.abs(camera.fov - fov) > 0.05) {
+      camera.fov += (fov - camera.fov) * Math.min(1, dt * 5);
+      camera.updateProjectionMatrix();
+    }
     const pulse = 0.5 + 0.5 * Math.sin(time * 4);
     built.detectors.forEach((detector) => {
       if (detector.beacon) detector.beacon.material.opacity = 0.12 + 0.16 * pulse;
@@ -628,7 +738,7 @@ export function createQuantumDevilGame(container, callbacks = {}) {
 
     const aspect = camera.aspect;
     const narrow = aspect < 1 ? 1.6 : 1;
-    const wide = layout.modes > 4 ? 1.35 : 1;
+    const wide = 1 + Math.max(0, layout.modes - 4) * 0.09;
     const length = chipLength(layout);
     const followPosition = new THREE.Vector3(
       state.x * 0.6,
@@ -669,9 +779,12 @@ export function createQuantumDevilGame(container, callbacks = {}) {
     d: "right",
     D: "right",
     " ": "toggle",
-    ArrowUp: "toggle",
-    w: "toggle",
-    W: "toggle",
+    ArrowUp: "fast",
+    w: "fast",
+    W: "fast",
+    ArrowDown: "slow",
+    s: "slow",
+    S: "slow",
     r: "restart",
     R: "restart",
     Enter: "start",
@@ -680,12 +793,22 @@ export function createQuantumDevilGame(container, callbacks = {}) {
     const action = keyMap[event.key];
     if (!action || event.metaKey || event.ctrlKey || event.altKey) return;
     event.preventDefault();
-    if (!event.repeat) receive(action);
+    if (!event.repeat) receive(action, true);
+  }
+  function onKeyUp(event) {
+    const action = keyMap[event.key];
+    if (action === "fast" || action === "slow") receive(action, false);
+  }
+  function onBlur() {
+    held.fast = false;
+    held.slow = false;
   }
 
   const observer = new ResizeObserver(resize);
   observer.observe(container);
   window.addEventListener("keydown", onKeyDown);
+  window.addEventListener("keyup", onKeyUp);
+  window.addEventListener("blur", onBlur);
   renderer.domElement.addEventListener("pointerdown", () => receive("start"));
 
   loadLevel(0);
@@ -709,6 +832,8 @@ export function createQuantumDevilGame(container, callbacks = {}) {
       disposed = true;
       observer.disconnect();
       window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("keyup", onKeyUp);
+      window.removeEventListener("blur", onBlur);
       if (built) disposeTree(built.chip);
       disposeTree(photon);
       trailGeometry.dispose();
@@ -718,9 +843,9 @@ export function createQuantumDevilGame(container, callbacks = {}) {
       renderer.domElement.remove();
     },
     input(action, pressed = true) {
-      if (pressed) receive(action);
+      receive(action, pressed);
     },
     // Used by automated checks only.
-    debug: () => ({ ...state, target: layout.target, mzis: built.mzis.map((m) => ({ c: m.column, left: m.left, cross: m.cross })), lossy: layout.lossy }),
+    debug: () => ({ ...state, target: layout.target, mzis: built.mzis.map((m) => ({ c: m.column, left: m.left, cross: m.cross, kind: m.kind })), lossy: layout.lossy }),
   };
 }
