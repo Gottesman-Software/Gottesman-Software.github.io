@@ -26,6 +26,11 @@ export const routeMeta = {
     description:
       "Watch a surface-GKP code decode one shot at a time in 3D, at code distances 3 to 21, compare hard and analog matching side by side, and run live trials on the LiDMaS+ engine in the browser.",
   },
+  "/studio/game": {
+    title: "Quantum Devil | Gottesman Studio",
+    description:
+      "Quantum Devil is a small experimental game from the Gottesman Software group. This Studio layer is in development; an early prototype is playable.",
+  },
   "/studio/lidmas-live": {
     title: "LiDMaS+ Live API Workbench | Gottesman Studio",
     description:
