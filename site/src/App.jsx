@@ -466,6 +466,11 @@ const studioRailItems = [
     href: "#qdrivers-coming-soon",
   },
   {
+    label: "Game",
+    icon: "Gm",
+    href: "/studio/game",
+  },
+  {
     label: "Docs",
     icon: "Dc",
     href: "#studio-docs",
@@ -1253,7 +1258,7 @@ const countryFundingMap = [
     routes: [
       { name: "BRIN", kind: "national research agency", href: "https://www.brin.go.id/en" },
       { name: "LPDP", kind: "scholarships", href: "https://lpdp.kemenkeu.go.id/en/" },
-      { name: "BIMA", kind: "higher-education research", href: "https://bima.kemdikbud.go.id/" },
+      { name: "BIMA", kind: "higher-education research", href: "https://bima.kemdiktisaintek.go.id/" },
       { name: "Kedaireka", kind: "campus-industry matching", href: "https://kedaireka.id/" },
     ],
   },
@@ -1261,8 +1266,8 @@ const countryFundingMap = [
     country: "Malaysia",
     fit: "MOSTI grants, higher-education research schemes, startup translation, and digital or semiconductor collaboration.",
     routes: [
-      { name: "MOSTI eDana", kind: "science and technology funds", href: "https://edana.mosti.gov.my/" },
-      { name: "MyGRANTS", kind: "research grant portal", href: "https://mygrants.gov.my/" },
+      { name: "MOSTI", kind: "science and technology funds", href: "https://www.mosti.gov.my/en/" },
+      { name: "MyGRANTS", kind: "research grant portal", href: "https://mohe.gov.my/en/services/research/mygrants" },
       { name: "Cradle Fund", kind: "startup funding", href: "https://www.cradle.com.my/" },
       { name: "MDEC", kind: "digital ecosystem", href: "https://mdec.my/" },
     ],
@@ -1314,6 +1319,7 @@ const validRoutePaths = new Set([
   ...routePaths,
   "/studio/schrosim",
   "/studio/lidmas",
+  "/studio/game",
   ...(enableLidmasLiveRoute ? ["/studio/lidmas-live"] : []),
 ]);
 const routeAliases = new Map([
@@ -2309,10 +2315,35 @@ function StudioRailLink({ item, onNavigate, route }) {
   );
 }
 
+function StudioGameLayer() {
+  return (
+    <section className="studio-game-layer" aria-labelledby="studio-game-title">
+      <div className="studio-game-copy">
+        <p className="eyebrow cyan">Game layer · In development</p>
+        <h1 id="studio-game-title">Quantum Devil</h1>
+        <p>
+          A small climbing game from the group, kept apart from the research workbenches. This
+          layer is where it will grow. The current build is an early prototype and already
+          playable.
+        </p>
+        <QuantumDevilLauncher source="studio_game_layer" />
+      </div>
+      <div className="studio-game-stage" aria-hidden="true">
+        <span className="studio-game-stage-tag">Prototype</span>
+        <span className="studio-game-ket">|0⟩</span>
+        <span className="studio-game-ledge is-one" />
+        <span className="studio-game-ledge is-two" />
+        <span className="studio-game-ledge is-three" />
+      </div>
+    </section>
+  );
+}
+
 function StudioPage({ onNavigate, route }) {
   const isLidmasStudio = route === "/studio/lidmas";
   const isLidmasLiveWorkbench = route === "/studio/lidmas-live";
   const isSchrosimWorkbench = route === "/studio/schrosim";
+  const isGameLayer = route === "/studio/game";
 
   return (
     <div className="studio-platform">
@@ -2342,16 +2373,18 @@ function StudioPage({ onNavigate, route }) {
           <StudioLidmasStudio />
         ) : isLidmasLiveWorkbench ? (
           <StudioEmbeddedWorkbench mode="live" />
+        ) : isGameLayer ? (
+          <StudioGameLayer />
         ) : (
           <>
             <section className="studio-platform-hero">
           <div className="studio-platform-hero-bg" aria-hidden="true" />
           <div className="studio-platform-hero-copy">
             <p className="eyebrow cyan">Gottesman Studio</p>
-            <h1>Design, decode, and validate photonic quantum experiments.</h1>
+            <h1>Three tools, open in your browser.</h1>
             <p>
-              Open-access workbenches for SchroSIM circuit studies, LiDMaS+ decoder evidence,
-              and Photon-QDrivers simulator or loopback workflows.
+              Design circuits in SchroSIM and watch LiDMaS+ decode shot by shot, with nothing to
+              install. The Photon-QDrivers console is next.
             </p>
             <div className="studio-hero-actions">
               <a className="studio-hero-action is-primary" href="#studio-start">
@@ -2445,13 +2478,6 @@ function StudioPage({ onNavigate, route }) {
               Send feedback
             </a>
           </article>
-          <aside className="studio-play-row" aria-label="Experimental game">
-            <p>
-              <strong>Take a break.</strong> Quantum Devil is a small experimental game from the
-              group, separate from the research workbenches.
-            </p>
-            <QuantumDevilLauncher source="studio_docs" />
-          </aside>
             </section>
           </>
         )}

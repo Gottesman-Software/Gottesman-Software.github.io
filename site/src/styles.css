@@ -1583,15 +1583,12 @@ h3 {
   position: absolute;
   inset: 0;
   z-index: -2;
-  background:
-    radial-gradient(circle at 45% 36%, rgba(250, 204, 21, 0.28), transparent 22%),
-    radial-gradient(circle at 23% 58%, rgba(236, 72, 153, 0.28), transparent 24%),
-    radial-gradient(circle at 75% 28%, rgba(34, 211, 238, 0.28), transparent 24%),
-    url("/assets/headers/home-metallic-hero.png");
+  background-image: url("/assets/headers/studio-decoding-graph.webp");
   background-position: center;
   background-size: cover;
-  filter: saturate(1.18) contrast(1.06);
-  opacity: 0.74;
+  /* The source image is light; inverting lightness keeps its blue and orange on a dark field. */
+  filter: invert(1) hue-rotate(180deg) saturate(1.25) contrast(1.05);
+  opacity: 0.9;
 }
 
 .studio-platform-hero-copy {
@@ -7672,5 +7669,105 @@ h3 {
 
   .funding-map-routes a {
     min-height: 0;
+  }
+}
+
+/* Studio game layer */
+.studio-game-layer {
+  display: grid;
+  min-height: calc(100vh - 76px);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(32px, 6vw, 96px);
+  padding: clamp(56px, 8vw, 110px) clamp(24px, 7vw, 110px);
+  background: #030509;
+}
+
+.studio-game-copy h1 {
+  color: var(--white);
+  font-size: var(--type-display);
+  line-height: 1.02;
+}
+
+.studio-game-copy > p:not(.eyebrow) {
+  max-width: 46ch;
+  margin: 28px 0 34px;
+  color: rgba(255, 255, 255, 0.76);
+  font-size: 19px;
+  line-height: 1.55;
+}
+
+.studio-game-copy .qd-launch-button {
+  border-color: rgba(255, 255, 255, 0.28);
+}
+
+.studio-game-stage {
+  position: relative;
+  min-height: clamp(300px, 48vh, 520px);
+  overflow: hidden;
+  border: 1px dashed rgba(255, 255, 255, 0.26);
+  border-radius: 18px;
+  background:
+    linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px) 0 0 / 100% 44px,
+    linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px) 0 0 / 44px 100%,
+    radial-gradient(circle at 70% 20%, rgba(34, 211, 238, 0.16), transparent 46%),
+    #070b14;
+}
+
+.studio-game-stage-tag {
+  position: absolute;
+  top: 18px;
+  left: 18px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 999px;
+  padding: 5px 12px;
+  color: rgba(255, 255, 255, 0.78);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.studio-game-ket {
+  position: absolute;
+  right: 24%;
+  bottom: calc(46% + 14px);
+  color: #22d3ee;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: clamp(28px, 4vw, 46px);
+  font-weight: 700;
+}
+
+.studio-game-ledge {
+  position: absolute;
+  height: 10px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.82);
+}
+
+.studio-game-ledge.is-one {
+  bottom: 16%;
+  left: 12%;
+  width: 34%;
+}
+
+.studio-game-ledge.is-two {
+  right: 14%;
+  bottom: 46%;
+  width: 30%;
+  background: #22d3ee;
+}
+
+.studio-game-ledge.is-three {
+  bottom: 74%;
+  left: 22%;
+  width: 22%;
+  background: #f97316;
+}
+
+@media (max-width: 860px) {
+  .studio-game-layer {
+    min-height: 0;
+    grid-template-columns: 1fr;
   }
 }
