@@ -17,6 +17,7 @@ const routes = [
   "/lab",
   "/research",
   "/team",
+  "/privacy",
   "/support",
 ];
 const source = join("dist", "index.html");

@@ -29,7 +29,7 @@ export const routeMeta = {
   "/studio/game": {
     title: "Quantum Devil | Gottesman Studio",
     description:
-      "Quantum Devil is a small experimental game from the Gottesman Software group. This Studio layer is in development; an early prototype is playable.",
+      "Quantum Devil is an experimental browser game from the Gottesman Software group: fly a photon through fifty photonic circuits in fifty cartoon cities.",
   },
   "/studio/lidmas-live": {
     title: "LiDMaS+ Live API Workbench | Gottesman Studio",
@@ -45,6 +45,11 @@ export const routeMeta = {
     title: "Research | Gottesman Software",
     description:
       "Peer-reviewed and preprint research on photonic simulation, GKP studies, decoder dependence, and reproducible QEC software, with a funding map by country.",
+  },
+  "/privacy": {
+    title: "Privacy | Gottesman Software",
+    description:
+      "What the Gottesman Software website, studios and game store, which services receive requests, and how to remove your data.",
   },
   "/team": {
     title: "Team | Gottesman Software Research Group",

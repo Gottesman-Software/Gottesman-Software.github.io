@@ -1,5 +1,6 @@
 import React from "react";
 import { benchmarkSummary } from "./benchmark-summary.js";
+import PrivacyPage from "./PrivacyPage.jsx";
 import QuantumDevilDialog from "./quantum-devil/QuantumDevilDialog.jsx";
 import { routeMeta, siteOrigin } from "./route-meta.js";
 import {
@@ -220,6 +221,7 @@ const footerLinkGroups = [
       { label: "Team and roles", path: "/team" },
       { label: "Funding map", href: "/research#funding" },
       { label: "Contact", href: "#contact" },
+      { label: "Privacy", path: "/privacy" },
     ],
   },
 ];
@@ -1320,6 +1322,7 @@ const validRoutePaths = new Set([
   "/studio/schrosim",
   "/studio/lidmas",
   "/studio/game",
+  "/privacy",
   ...(enableLidmasLiveRoute ? ["/studio/lidmas-live"] : []),
 ]);
 const routeAliases = new Map([
@@ -1563,40 +1566,6 @@ function Hero({ onNavigate }) {
         </p>
       </div>
     </section>
-  );
-}
-
-function QuantumDevilLauncher({ source }) {
-  const [gameOpen, setGameOpen] = React.useState(false);
-
-  const openGame = () => {
-    trackEvent("quantum_devil_opened", { source });
-    setGameOpen(true);
-  };
-
-  const closeGame = () => {
-    trackEvent("quantum_devil_closed", { source });
-    setGameOpen(false);
-  };
-
-  return (
-    <>
-      <button className="qd-launch-button" type="button" onClick={openGame}>
-        <span className="qd-launch-mascot" aria-hidden="true">
-          <span className="qd-launch-mascot-antenna" />
-          <span className="qd-launch-mascot-head">
-            <span className="qd-launch-mascot-eye" />
-            <span className="qd-launch-mascot-eye" />
-          </span>
-          <span className="qd-launch-mascot-body" />
-        </span>
-        <span className="qd-launch-copy">
-          <small>Experimental game</small>
-          <strong>Play Quantum Devil</strong>
-        </span>
-      </button>
-      <QuantumDevilDialog open={gameOpen} onClose={closeGame} />
-    </>
   );
 }
 
@@ -2316,28 +2285,51 @@ function StudioRailLink({ item, onNavigate, route }) {
 }
 
 function StudioGameLayer() {
+  const [gameOpen, setGameOpen] = React.useState(false);
+
+  const openGame = () => {
+    trackEvent("quantum_devil_opened", { source: "studio_game_layer" });
+    setGameOpen(true);
+  };
+
+  const closeGame = () => {
+    trackEvent("quantum_devil_closed", { source: "studio_game_layer" });
+    setGameOpen(false);
+  };
+
   return (
     <section className="studio-game-layer" aria-labelledby="studio-game-title">
       <div className="studio-game-copy">
-        <p className="eyebrow cyan">Game layer · In development</p>
+        <p className="eyebrow cyan">Game layer · Early build</p>
         <h1 id="studio-game-title">Quantum Devil</h1>
         <p>
-          You are the photon. Fly through a 3D chip, set each interferometer before you reach it,
-          dodge lossy waveguides and land on the target detector. Fifty circuits on a world map,
-          from Cape Town to Buenos Aires, each a little faster than the last. Some are
-          interference circuits, where the light is in several waveguides at once and you tune
-          the phases to bring it back together. An early build, kept apart from the research
-          workbenches.
+          You are the photon, flying through a chip in the middle of the city. Set each
+          interferometer before you reach it, dodge lossy waveguides and land on the target
+          detector. Fifty cities, from Cape Town to Buenos Aires, each a little faster than the
+          last.
         </p>
-        <QuantumDevilLauncher source="studio_game_layer" />
+        <ul className="studio-game-facts">
+          <li>50 circuits</li>
+          <li>World map</li>
+          <li>Original music</li>
+          <li>Keyboard or touch</li>
+        </ul>
       </div>
-      <div className="studio-game-stage" aria-hidden="true">
-        <span className="studio-game-stage-tag">Prototype</span>
-        <span className="studio-game-ket">|0⟩</span>
-        <span className="studio-game-ledge is-one" />
-        <span className="studio-game-ledge is-two" />
-        <span className="studio-game-ledge is-three" />
-      </div>
+      <button className="studio-game-stage qd-launch-button" type="button" onClick={openGame}>
+        <img
+          src="/assets/quantum-devil-cover.webp"
+          alt="A glowing photon speeding along a chip through a cartoon city with traffic and cheering people"
+          width="1400"
+          height="1200"
+        />
+        <span className="studio-game-play">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M7 4.5v15l12.5-7.5z" />
+          </svg>
+          Play
+        </span>
+      </button>
+      <QuantumDevilDialog open={gameOpen} onClose={closeGame} />
     </section>
   );
 }
@@ -3269,6 +3261,9 @@ function Footer({ onNavigate, compact = false }) {
             <a href="https://github.com/Gottesman-Software" target="_blank" rel="noreferrer">
               GitHub
             </a>
+            <PageLink to="/privacy" onNavigate={onNavigate}>
+              Privacy
+            </PageLink>
             <button type="button" onClick={openCookieSettings}>
               Cookie settings
             </button>
@@ -3456,7 +3451,8 @@ function CookieBanner({ route }) {
         <h2 id="cookie-preferences-title">Choose how this site stores data.</h2>
         <p id="cookie-preferences-summary">
           Necessary storage remembers your choice. Optional analytics runs only when you allow it.
-          You can change this later through Cookie settings in the footer.
+          You can change this later through Cookie settings in the footer.{" "}
+          <a href="/privacy">Read the privacy page</a>.
         </p>
       </div>
 
@@ -3678,6 +3674,10 @@ function HomePage({ route, onNavigate }) {
 function RoutedPage({ route, onNavigate }) {
   if (route === "/studio" || route.startsWith("/studio/")) {
     return <StudioPage onNavigate={onNavigate} route={route} />;
+  }
+
+  if (route === "/privacy") {
+    return <PrivacyPage />;
   }
 
   const page = pageItems.find((item) => item.path === route);
