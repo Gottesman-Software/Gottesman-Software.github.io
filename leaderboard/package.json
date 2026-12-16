@@ -1,0 +1,15 @@
+{
+  "name": "quantum-devil-leaderboard",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev --local --port 8799",
+    "migrate:local": "wrangler d1 execute quantum-devil-leaderboard --local --file=schema.sql",
+    "migrate:remote": "wrangler d1 execute quantum-devil-leaderboard --remote --file=schema.sql",
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "^4"
+  }
+}

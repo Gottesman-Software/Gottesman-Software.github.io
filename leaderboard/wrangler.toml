@@ -1,0 +1,12 @@
+name = "quantum-devil-leaderboard"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+
+[vars]
+# Comma-separated list of sites allowed to read and post scores.
+ALLOWED_ORIGINS = "https://gottesman-software.github.io"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "quantum-devil-leaderboard"
+database_id = "1740d0b9-aebd-4ceb-8d74-954a0ead1091"
