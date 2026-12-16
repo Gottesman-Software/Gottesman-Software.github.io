@@ -1,6 +1,7 @@
 import React from "react";
 import { CIRCUIT_COUNT, PER_DIVISION, circuitSummary } from "./circuits.js";
 import { GLOSSARY } from "./glossary.js";
+import { LEADERBOARD_URL, fetchTop, forgetPlayer, postScore } from "./leaderboard.js";
 import { createSound } from "./sound.js";
 import { DIVISIONS, LAND, LINKS, MAP_HEIGHT, MAP_WIDTH, STOPS } from "./worldMap.js";
 
@@ -20,7 +21,8 @@ const INITIAL_STATUS = {
 };
 
 // Progress is kept in this browser only, one record per player name:
-// { current: "Photon", players: { Photon: { scores: { "0": 212, "1": 240 } } } }
+// { current: "Photon", players: { Photon: { scores: { "0": 212, "1": 240 }, id, posted } } }
+// id is a random token used only if the player posts to the world board.
 const SAVE_KEY = "quantum-devil-save";
 const DEFAULT_PLAYER = "Photon";
 const NAME_LENGTH = 14;
@@ -147,6 +149,9 @@ export default function QuantumDevilDialog({ open, onClose }) {
   const [result, setResult] = React.useState(null);
   const [muted, setMuted] = React.useState(false);
   const [nameDraft, setNameDraft] = React.useState("");
+  const [world, setWorld] = React.useState({ state: "idle", players: [] });
+  const [worldNote, setWorldNote] = React.useState("");
+  const [worldBusy, setWorldBusy] = React.useState(false);
 
   const scores = scoresOf(save);
   const cleared = clearedOf(scores);
@@ -180,7 +185,10 @@ export default function QuantumDevilDialog({ open, onClose }) {
       const best = Math.max(points, mine[index] ?? 0);
       const updated = {
         ...current,
-        players: { ...current.players, [current.current]: { scores: { ...mine, [index]: best } } },
+        players: {
+          ...current.players,
+          [current.current]: { ...current.players[current.current], scores: { ...mine, [index]: best } },
+        },
       };
       storeSave(updated);
       return updated;
@@ -307,6 +315,70 @@ export default function QuantumDevilDialog({ open, onClose }) {
     setNameDraft("");
     setResult(null);
     setSelected(STOPS.find((stop) => scoresOf(updated)[stop.index] === undefined)?.index ?? 0);
+  };
+
+  const loadWorld = React.useCallback(() => {
+    if (!LEADERBOARD_URL) return;
+    setWorld((current) => ({ ...current, state: "loading" }));
+    fetchTop()
+      .then((players) => setWorld({ state: "ready", players }))
+      .catch(() => setWorld({ state: "error", players: [] }));
+  }, []);
+
+  React.useEffect(() => {
+    if (open && view === "scores") {
+      setWorldNote("");
+      loadWorld();
+    }
+  }, [open, view, loadWorld]);
+
+  const updateProfile = (changes) => {
+    setSave((current) => {
+      const updated = {
+        ...current,
+        players: { ...current.players, [current.current]: { scores: {}, ...current.players[current.current], ...changes } },
+      };
+      storeSave(updated);
+      return updated;
+    });
+  };
+
+  // Posting is the only moment anything leaves the browser, and only when the player asks.
+  const postToWorld = async () => {
+    const profile = save.players[save.current] ?? {};
+    const list = [];
+    while (scores[list.length] !== undefined) list.push(scores[list.length]);
+    if (!list.length) return;
+    const id = profile.id ?? window.crypto.randomUUID();
+    setWorldBusy(true);
+    setWorldNote("");
+    try {
+      const posted = await postScore(id, save.current, list);
+      updateProfile({ id, posted: true });
+      setWorldNote(`Posted. ${posted.name} is number ${posted.rank} in the world.`);
+      loadWorld();
+    } catch (failure) {
+      setWorldNote(failure.message);
+    } finally {
+      setWorldBusy(false);
+    }
+  };
+
+  const removeFromWorld = async () => {
+    const profile = save.players[save.current] ?? {};
+    if (!profile.id) return;
+    setWorldBusy(true);
+    setWorldNote("");
+    try {
+      await forgetPlayer(profile.id);
+      updateProfile({ posted: false });
+      setWorldNote("Your entry has been removed from the world board.");
+      loadWorld();
+    } catch (failure) {
+      setWorldNote(failure.message);
+    } finally {
+      setWorldBusy(false);
+    }
   };
 
   const selectStop = (index) => {
@@ -472,10 +544,50 @@ export default function QuantumDevilDialog({ open, onClose }) {
 
         {view === "scores" && (
           <section className="qd-panel" aria-label="Players">
+            {LEADERBOARD_URL && (
+              <>
+                <h3>World board</h3>
+                <p>
+                  The best {world.players.length || 50} players anywhere. Your score appears here
+                  only if you post it. Posting sends your player name, your score for each
+                  circuit and a random ID to our leaderboard service, hosted on Cloudflare. No
+                  email or account is involved, and you can remove your entry at any time.
+                </p>
+                {world.state === "loading" && !world.players.length && <p>Loading the board...</p>}
+                {world.state === "error" && <p>The world board could not be reached just now.</p>}
+                {world.state === "ready" && !world.players.length && <p>Nobody has posted yet. Be the first.</p>}
+                {world.players.length > 0 && (
+                  <ol className="qd-board is-world">
+                    {world.players.map((entry, rank) => (
+                      <li key={`${rank}-${entry.name}`}>
+                        <span>{rank + 1}</span>
+                        <strong>{entry.name}</strong>
+                        <span>
+                          {entry.cleared}/{CIRCUIT_COUNT}
+                        </span>
+                        <b>{entry.score}</b>
+                      </li>
+                    ))}
+                  </ol>
+                )}
+                <div className="qd-world-actions">
+                  <button type="button" disabled={worldBusy || cleared === 0} onClick={postToWorld}>
+                    {save.players[save.current]?.posted ? "Update my score" : "Post my score"} as {save.current}
+                  </button>
+                  {save.players[save.current]?.posted && (
+                    <button type="button" disabled={worldBusy} onClick={removeFromWorld}>
+                      Remove my entry
+                    </button>
+                  )}
+                  {cleared === 0 && <span>Clear a circuit first.</span>}
+                  {worldNote && <span role="status">{worldNote}</span>}
+                </div>
+              </>
+            )}
             <h3>Players on this device</h3>
             <p>
-              Names and scores are saved in this browser only. Nothing is sent anywhere, so this
-              board shows the people who have played here.
+              Names, progress and scores are saved in this browser.
+              {LEADERBOARD_URL ? " They stay here unless you post them above." : " Nothing is sent anywhere."}
             </p>
             <ol className="qd-board">
               {board.map((entry, rank) => (
