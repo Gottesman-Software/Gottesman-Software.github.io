@@ -253,6 +253,11 @@ export default function QuantumDevilDialog({ open, onClose }) {
     return () => document.removeEventListener("fullscreenchange", updateFullscreen);
   }, []);
 
+  // The map has its own tune; the game takes over while a circuit is running.
+  React.useEffect(() => {
+    if (open && view !== "play") soundRef.current?.music(0, "map");
+  }, [open, view]);
+
   const send = React.useCallback((action, pressed = true) => {
     runtimeRef.current?.input(action, pressed);
   }, []);
@@ -580,6 +585,9 @@ export default function QuantumDevilDialog({ open, onClose }) {
                     </button>
                   )}
                   {cleared === 0 && <span>Clear a circuit first.</span>}
+                  <a href="/privacy#game" target="_blank" rel="noreferrer">
+                    How scores are stored
+                  </a>
                   {worldNote && <span role="status">{worldNote}</span>}
                 </div>
               </>

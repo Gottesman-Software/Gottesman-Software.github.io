@@ -1,141 +1,3 @@
-.qd-launch-button {
-  display: inline-flex;
-  width: fit-content;
-  min-height: 68px;
-  align-items: center;
-  justify-content: center;
-  gap: 14px;
-  border: 1px solid #111827;
-  padding: 7px 20px 7px 10px;
-  background: #111827;
-  color: #fff;
-  cursor: pointer;
-  font: inherit;
-  font-size: 14px;
-  font-weight: 800;
-  transition: background 160ms ease, border-color 160ms ease, transform 160ms ease;
-}
-
-.qd-launch-button:hover,
-.qd-launch-button:focus-visible {
-  border-color: #0891b2;
-  background: #0891b2;
-  transform: translateY(-2px);
-}
-
-.qd-launch-copy {
-  display: grid;
-  gap: 2px;
-  text-align: left;
-}
-
-.qd-launch-copy small {
-  color: #8bdcf3;
-  font-family: "Roboto Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 9px;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-.qd-launch-copy strong {
-  color: #fff;
-  font-size: 14px;
-}
-
-.qd-launch-mascot {
-  position: relative;
-  display: block;
-  width: 48px;
-  height: 52px;
-  flex: 0 0 48px;
-}
-
-.qd-launch-mascot::before {
-  position: absolute;
-  top: 4px;
-  left: 4px;
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  background: rgba(34, 211, 238, 0.13);
-  box-shadow: 0 0 18px rgba(34, 211, 238, 0.28);
-  content: "";
-}
-
-.qd-launch-mascot-head {
-  position: absolute;
-  top: 9px;
-  left: 9px;
-  display: flex;
-  width: 30px;
-  height: 25px;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-  border: 2px solid #22d3ee;
-  border-radius: 9px;
-  background: #07131d;
-}
-
-.qd-launch-mascot-eye {
-  width: 5px;
-  height: 7px;
-  border-radius: 3px;
-  background: #f8fafc;
-  box-shadow: inset 0 -2px #22d3ee;
-}
-
-.qd-launch-mascot-antenna {
-  position: absolute;
-  top: 2px;
-  left: 23px;
-  width: 2px;
-  height: 8px;
-  background: #8b5cf6;
-}
-
-.qd-launch-mascot-antenna::before {
-  position: absolute;
-  top: -2px;
-  left: -2px;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: #8b5cf6;
-  content: "";
-}
-
-.qd-launch-mascot-body {
-  position: absolute;
-  top: 33px;
-  left: 15px;
-  width: 18px;
-  height: 15px;
-  border: 2px solid #8b5cf6;
-  border-radius: 5px;
-  background: #0b2230;
-}
-
-.qd-launch-mascot-body::before,
-.qd-launch-mascot-body::after {
-  position: absolute;
-  bottom: -6px;
-  width: 7px;
-  height: 5px;
-  border-radius: 3px;
-  background: #f8fafc;
-  content: "";
-}
-
-.qd-launch-mascot-body::before {
-  left: -2px;
-}
-
-.qd-launch-mascot-body::after {
-  right: -2px;
-}
-
 .qd-dialog {
   width: min(900px, calc(100vw - 32px));
   max-width: none;
@@ -260,9 +122,10 @@
   right: 14px;
   left: 14px;
   z-index: 3;
-  height: 4px;
+  height: 6px;
   pointer-events: none;
-  background: rgba(90, 128, 153, 0.34);
+  background: rgba(5, 9, 16, 0.6);
+  box-shadow: 0 0 0 3px rgba(5, 9, 16, 0.6);
 }
 
 .qd-brightness i {
@@ -465,9 +328,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .qd-launch-button {
-    transition: none;
-  }
 }
 
 /* The game always fits the window: the shell is a column, the 3D view takes whatever height is
@@ -994,4 +854,10 @@
 .qd-world-actions button:disabled {
   cursor: default;
   opacity: 0.4;
+}
+
+.qd-world-actions a {
+  color: #9fdcf5;
+  font-size: 13px;
+  text-underline-offset: 3px;
 }

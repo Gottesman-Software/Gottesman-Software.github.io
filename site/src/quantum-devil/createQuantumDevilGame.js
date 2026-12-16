@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { CIRCUITS } from "./circuits.js";
+import { createScenery } from "./scenery.js";
 
 // Quantum Devil, circuit edition.
 // The player is a photon travelling through a mesh of Mach-Zehnder interferometers (MZIs).
@@ -353,21 +354,29 @@ function guidePoints(layout, mode, from, to, y = 0.08) {
 function buildChip(layout) {
   const chip = new THREE.Group();
   const length = chipLength(layout);
-  const width = layout.modes * SPACING + 6;
+  // The chip is a dark raised board; the city in scenery.js starts at its edge.
+  const boardHalf = (layout.modes * SPACING) / 2 + (layout.type === "interfere" ? 1.2 : 1.7);
+  const boardNear = 9;
+  const boardFar = -(length + (layout.type === "interfere" ? 15 : 6));
 
   const interfere = layout.type === "interfere";
   const stretch = interfere ? PLAN_STRETCH : 1;
   const substrate = new THREE.Mesh(
-    new THREE.PlaneGeometry(width + (interfere ? 300 : 30), length + (interfere ? 400 : 60)),
+    new THREE.BoxGeometry(boardHalf * 2, 0.4, boardNear - boardFar),
     new THREE.MeshBasicMaterial({ color: COLORS.substrate }),
   );
-  substrate.rotation.x = -Math.PI / 2;
-  substrate.position.set(0, -0.02, -length / 2);
+  substrate.position.set(0, -0.22, (boardNear + boardFar) / 2);
+  const rim = new THREE.LineSegments(
+    new THREE.EdgesGeometry(substrate.geometry),
+    new THREE.LineBasicMaterial({ color: COLORS.panelActive }),
+  );
+  rim.position.copy(substrate.position);
+  chip.add(rim);
   chip.add(substrate);
 
   const dots = [];
-  for (let x = -width / 2 - 12; x <= width / 2 + 12; x += 1.2) {
-    for (let z = 20; z >= -length - 30; z -= 1.2) dots.push(x, 0, z);
+  for (let x = -boardHalf + 0.5; x <= boardHalf - 0.4; x += 1.2) {
+    for (let z = boardNear - 0.6; z >= boardFar + 0.4; z -= 1.2) dots.push(x, 0, z);
   }
   const dotGeometry = new THREE.BufferGeometry();
   dotGeometry.setAttribute("position", new THREE.Float32BufferAttribute(dots, 3));
@@ -570,7 +579,6 @@ function buildChip(layout) {
           color: COLORS.target,
           transparent: true,
           opacity: 0.2,
-          blending: THREE.AdditiveBlending,
           side: THREE.DoubleSide,
           depthWrite: false,
         }),
@@ -582,7 +590,8 @@ function buildChip(layout) {
   }
 
   chip.scale.x = stretch;
-  return { chip, mzis, grid, lights, detectors, pickups };
+  const board = { half: boardHalf * stretch, near: boardNear, far: boardFar };
+  return { chip, mzis, grid, lights, detectors, pickups, board };
 }
 
 export function createQuantumDevilGame(container, callbacks = {}) {
@@ -668,6 +677,7 @@ export function createQuantumDevilGame(container, callbacks = {}) {
   };
   let layout = null;
   let built = null;
+  let scenery = null;
   let sim = null;
   let title = "";
   const sound = callbacks.sound ?? null;
@@ -799,7 +809,7 @@ export function createQuantumDevilGame(container, callbacks = {}) {
     state.x = lateral(layout, state.mode);
     state.brightness = 100;
     brightnessBefore = 100;
-    sound?.stop();
+    sound?.music(Math.floor(state.level / 10), "calm");
     state.paused = false;
     state.chance = 0;
     if (layout.type === "interfere") {
@@ -844,11 +854,19 @@ export function createQuantumDevilGame(container, callbacks = {}) {
     if (built) {
       scene.remove(built.chip);
       disposeTree(built.chip);
+      scene.remove(scenery.group);
+      disposeTree(scenery.group);
     }
     state.level = index;
     layout = makeLayout(index);
     built = buildChip(layout);
     scene.add(built.chip);
+    scenery = createScenery({ stop: index, name: title, board: built.board, fromAbove: layout.type === "interfere" });
+    scene.add(scenery.group);
+    scene.background = new THREE.Color(scenery.sky);
+    // The top view of interference circuits is too far up for fog.
+    const length = chipLength(layout);
+    scene.fog = layout.type === "interfere" ? null : new THREE.Fog(scenery.sky, 70 + length * 0.5, 230 + length);
     resetRun();
   }
 
@@ -857,7 +875,7 @@ export function createQuantumDevilGame(container, callbacks = {}) {
     state.phase = "run";
     state.message = "";
     sound?.launch();
-    sound?.start();
+    sound?.music(Math.floor(state.level / 10), "drive");
     emit();
   }
 
@@ -910,6 +928,7 @@ export function createQuantumDevilGame(container, callbacks = {}) {
     if (state.phase !== "intro" && state.phase !== "run") return;
     state.paused = paused;
     if (paused) sound?.losing(false);
+    sound?.hold(paused);
     emit();
   }
 
@@ -943,6 +962,7 @@ export function createQuantumDevilGame(container, callbacks = {}) {
 
   function restart() {
     state.paused = false;
+    sound?.hold(false);
     if (state.phase === "idle") return;
     if (state.phase === "done") play(state.level, title);
     else resetRun();
@@ -958,6 +978,7 @@ export function createQuantumDevilGame(container, callbacks = {}) {
   }
 
   function stop() {
+    sound?.hold(false);
     sound?.stop();
     state.paused = false;
     state.phase = "idle";
@@ -1115,7 +1136,7 @@ export function createQuantumDevilGame(container, callbacks = {}) {
     });
     const pulse = 0.5 + 0.5 * Math.sin(time * 4);
     built.detectors.forEach((detector) => {
-      if (detector.beacon) detector.beacon.material.opacity = 0.12 + 0.16 * pulse;
+      if (detector.beacon) detector.beacon.material.opacity = 0.3 + 0.2 * pulse;
     });
 
     const length = chipLength(layout);
@@ -1175,7 +1196,7 @@ export function createQuantumDevilGame(container, callbacks = {}) {
     });
     const pulse = 0.5 + 0.5 * Math.sin(time * 4);
     built.detectors.forEach((detector) => {
-      if (detector.beacon) detector.beacon.material.opacity = 0.12 + 0.16 * pulse;
+      if (detector.beacon) detector.beacon.material.opacity = 0.3 + 0.2 * pulse;
     });
 
     const aspect = camera.aspect;
@@ -1187,7 +1208,7 @@ export function createQuantumDevilGame(container, callbacks = {}) {
       8.2 * narrow * wide,
       -state.u + 7 * narrow * wide,
     );
-    const followTarget = new THREE.Vector3(state.x * 0.8, 0, -state.u - 11);
+    const followTarget = new THREE.Vector3(state.x * 0.8, 0, -state.u - 15);
 
     if (state.phase === "intro") {
       // Sweep from a view of the whole chip down to the photon.
@@ -1273,7 +1294,10 @@ export function createQuantumDevilGame(container, callbacks = {}) {
     const dt = Math.min(0.05, (now - previous) / 1000);
     previous = now;
     step(dt);
-    if (layout && state.phase !== "idle") draw(dt, now / 1000);
+    if (layout && state.phase !== "idle") {
+      if (!state.paused) scenery.update(dt, now / 1000, -state.u);
+      draw(dt, now / 1000);
+    }
     requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);
@@ -1285,7 +1309,10 @@ export function createQuantumDevilGame(container, callbacks = {}) {
       observer.disconnect();
       window.removeEventListener("keydown", onKeyDown);
       window.removeEventListener("blur", onBlur);
-      if (built) disposeTree(built.chip);
+      if (built) {
+        disposeTree(built.chip);
+        disposeTree(scenery.group);
+      }
       disposeTree(photon);
       blobs.forEach((blob) => blob.material.dispose());
       trailGeometry.dispose();
@@ -1307,6 +1334,7 @@ export function createQuantumDevilGame(container, callbacks = {}) {
       mzis: built.mzis.map((m) => ({ c: m.column, left: m.left, cross: m.cross, kind: m.kind, k: m.k })),
       lossy: layout.lossy,
     }),
+    view: () => ({ scene, camera, renderer, scenery, photon }),
     play,
     stop,
     solve: () => {
